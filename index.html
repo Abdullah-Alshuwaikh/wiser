@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sway debates</title>
+<meta name="description" content="Two sides argue. Readers say where they stand before and after. The side that changes minds wins.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://nhjkjtksefwwjbvbmjud.supabase.co";            // looks like https://abcdefgh.supabase.co
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gynsYCx1C3rJqyvYgTR9gg_HlZ6SxVz";  // starts with sb_publishable_
+</script>
+<style>
+/* Layout idea: one narrow ballot-paper column; side A always pulls left, side B always pulls right. */
+:root{--paper:#f3f5f7;--card:#ffffff;--ink:#141b24;--mute:#5d6875;--line:#d5dbe2;--a:#0b6e69;--a-soft:#dcefed;--b:#a8324f;--b-soft:#f6e1e6;--u:#9aa4b0;
+--display:"Bricolage Grotesque","Segoe UI",Tahoma,sans-serif;--body:"Instrument Sans","Segoe UI",Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#10151b;--card:#182029;--ink:#e9edf1;--mute:#98a3af;--line:#2c3742;--a:#4fc4bc;--a-soft:#123734;--b:#f08aa2;--b-soft:#40202a;--u:#66717d}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 80px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:18px 0 14px;border-bottom:2px solid var(--ink)}
+.mark{font:800 28px/1 var(--display);letter-spacing:-.02em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
+.mark i{display:inline-flex;height:14px;width:34px;border-radius:7px;overflow:hidden}
+.mark i::before,.mark i::after{content:"";flex:1}
+.mark i::before{background:var(--a);flex:1.6}
+.mark i::after{background:var(--b)}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.me{font-size:14px;font-weight:600;color:var(--mute);max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:600;padding:8px 14px;border-radius:999px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{margin:14px 0 0;padding:10px 14px;border:1px dashed var(--mute);border-radius:10px;color:var(--mute);font-size:14px}
+.intro{padding:26px 0 8px}
+.intro h1{font-size:clamp(30px,8vw,46px);font-weight:800;letter-spacing:-.025em}
+.intro h1 .sa{color:var(--a)}.intro h1 .sb{color:var(--b)}
+.intro p{color:var(--mute);margin:12px 0 0;max-width:52ch}
+.list{display:grid;gap:12px;margin-top:20px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--ink)}
+.card h3{font-size:20px;font-weight:700}
+.vs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 12px;font-size:14px;font-weight:600}
+.chip{padding:2px 10px;border-radius:999px}
+.chip.a{background:var(--a-soft);color:var(--a)}.chip.b{background:var(--b-soft);color:var(--b)}
+.meta{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px}
+.empty{color:var(--mute);padding:24px 0;text-align:center}
+.back{display:inline-block;margin:18px 0 6px;color:var(--mute);font-size:14px;text-decoration:none}
+.dh h1{font-size:clamp(26px,7vw,38px);font-weight:800;letter-spacing:-.02em}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.panel h2{font-size:18px;font-weight:700}
+.panel p.sub{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{border:2px solid var(--line);background:transparent;border-radius:12px;padding:12px 10px;font-weight:600;text-align:center;overflow-wrap:anywhere}
+.pick .pa{border-color:var(--a);color:var(--a)}.pick .pb{border-color:var(--b);color:var(--b)}
+.pick .pu{grid-column:1/-1;color:var(--mute)}
+.pick .pa[aria-pressed="true"]{background:var(--a);color:var(--card)}
+.pick .pb[aria-pressed="true"]{background:var(--b);color:var(--card)}
+.pick .pu[aria-pressed="true"]{background:var(--mute);border-color:var(--mute);color:var(--card)}
+.link{background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font-size:14px;margin-top:12px}
+.args{display:grid;gap:10px;margin-top:16px}
+.arg{max-width:88%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow-wrap:anywhere}
+.arg.a{justify-self:start;border-inline-start:5px solid var(--a)}
+.arg.b{justify-self:end;border-inline-end:5px solid var(--b)}
+.arg .who{font-size:12px;font-weight:600;margin-bottom:4px}
+.arg.a .who{color:var(--a)}.arg.b .who{color:var(--b)}
+.arg .txt{white-space:pre-wrap}
+.compose textarea{width:100%;min-height:92px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);color:var(--ink);font:inherit}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.seg label{border:2px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-weight:600;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.seg label.la:has(input:checked){background:var(--a);border-color:var(--a);color:var(--card)}
+.seg label.lb:has(input:checked){background:var(--b);border-color:var(--b);color:var(--card)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.count{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.bar-row{margin-top:14px}
+.bar-row .lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;margin-bottom:5px}
+.bar-row .lab b{color:var(--ink);font-weight:600}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar span{display:block;height:100%;transition:width .5s ease}
+.bar .ba{background:var(--a)}.bar .bu{background:var(--u)}.bar .bb{background:var(--b)}
+.legend{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.legend .ka{color:var(--a)}.legend .kb{color:var(--b);text-align:end}.legend .ku{color:var(--mute);text-align:center}
+.verdict{font:700 20px/1.2 var(--display);margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.verdict.wa{color:var(--a)}.verdict.wb{color:var(--b)}
+.gains{color:var(--mute);font-size:14px;margin-top:4px;font-variant-numeric:tabular-nums}
+dialog{border:2px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,460px)}
+dialog::backdrop{background:rgba(10,14,20,.55)}
+dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs button{border:2px solid var(--line);background:transparent;border-radius:10px;padding:8px;font-weight:600}
+.tabs button[aria-selected="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.f{display:grid;gap:4px;margin-bottom:12px}
+.f label{font-size:14px;font-weight:600}
+.f small{color:var(--mute);font-size:12px}
+.f input{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);color:var(--ink);font:inherit;width:100%}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f .la{color:var(--a)}.f .lb{color:var(--b)}
+.err{color:var(--b);font-size:14px;min-height:20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);z-index:5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="mark" href="#"><i aria-hidden="true"></i>Sway</a>
+<div class="tools">
+<span class="me" id="me-name" hidden></span>
+<button class="btn ghost" id="btn-signout" type="button" hidden>Sign out</button>
+<button class="btn ghost" id="btn-signin" type="button">Sign in</button>
+<button class="btn" id="open-new" type="button">New debate</button>
+</div>
+</header>
+<p class="note" id="status" role="status">Loading debates…</p>
+<main id="view-home">
+<section class="intro">
+<h1>Two sides argue. <span class="sa">The one that</span> <span class="sb">changes minds</span> wins.</h1>
+<p>Say where you stand before you read. Say again after. We count both, so a debate is won by persuading people, not by starting with the bigger crowd.</p>
+</section>
+<div class="list" id="list"></div>
+</main>
+<main id="view-debate" hidden>
+<a class="back" href="#">← All debates</a>
+<div class="dh">
+<h1 id="d-title" dir="auto"></h1>
+<div class="vs" id="d-vs"></div>
+</div>
+<section class="panel" id="p-before">
+<h2>Before you read: where do you stand?</h2>
+<p class="sub" id="before-sub">Arguments stay hidden until you answer. This first answer is locked in.</p>
+<div class="pick" id="pick-before"></div>
+<button class="link" id="peek" type="button">Read without voting</button>
+</section>
+<div id="d-body" hidden>
+<div class="args" id="args"></div>
+<section class="panel compose" id="p-compose">
+<h2>Add an argument</h2>
+<div class="seg" role="radiogroup" aria-label="Which side are you arguing for?">
+<label class="la"><input type="radio" name="side" id="side-a" value="a" checked><span id="side-a-l"></span></label>
+<label class="lb"><input type="radio" name="side" id="side-b" value="b"><span id="side-b-l"></span></label>
+</div>
+<label for="arg-text" class="count">Your argument, up to 600 characters</label>
+<textarea id="arg-text" maxlength="600" dir="auto" placeholder="Make your strongest point."></textarea>
+<div class="row"><span class="count" id="arg-count">0 / 600</span><button class="btn" id="post-arg" type="button">Post argument</button></div>
+</section>
+<section class="panel" id="p-after">
+<h2>After reading: where do you stand now?</h2>
+<p class="sub">You can change this as new arguments come in.</p>
+<div class="pick" id="pick-after"></div>
+</section>
+<section class="panel" id="p-results">
+<h2>Result</h2>
+<p class="sub" id="res-hint">Give your after-reading answer to see how the room moved.</p>
+<div id="res-body" hidden>
+<div class="bar-row"><div class="lab"><b>Before reading</b><span id="nb"></span></div><div class="bar" id="bar-b"><span class="ba"></span><span class="bu"></span><span class="bb"></span></div><div class="legend" id="leg-b"><span class="ka"></span><span class="ku"></span><span class="kb"></span></div></div>
+<div class="bar-row"><div class="lab"><b>After reading</b><span id="na"></span></div><div class="bar" id="bar-a"><span class="ba"></span><span class="bu"></span><span class="bb"></span></div><div class="legend" id="leg-a"><span class="ka"></span><span class="ku"></span><span class="kb"></span></div></div>
+<div class="verdict" id="verdict"></div>
+<div class="gains" id="gains"></div>
+</div>
+</section>
+</div>
+</main>
+<dialog id="dlg-auth" aria-labelledby="auth-h">
+<form id="form-auth">
+<h2 id="auth-h">Join the debate</h2>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" id="tab-in" aria-selected="true">Sign in</button>
+<button type="button" role="tab" id="tab-up" aria-selected="false">Create account</button>
+</div>
+<div class="f" id="f-username" hidden><label for="auth-username">Username</label><input id="auth-username" autocomplete="username" maxlength="20" dir="auto"><small>3 to 20 letters, numbers or underscores. Shown next to your arguments.</small></div>
+<div class="f"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div>
+<div class="f"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required><small id="pw-hint" hidden>At least 8 characters.</small></div>
+<div class="err" id="auth-err" role="alert"></div>
+<div class="row"><button class="btn ghost" type="button" id="auth-cancel">Cancel</button><button class="btn" type="submit" id="auth-submit">Sign in</button></div>
+</form>
+</dialog>
+<dialog id="dlg-new" aria-labelledby="dlg-h">
+<form id="form-new">
+<h2 id="dlg-h">Start a debate</h2>
+<div class="f"><label for="new-title">Topic, as a statement people can agree or disagree with</label><input id="new-title" maxlength="140" dir="auto" placeholder="e.g. Exams should be open-book" required></div>
+<div class="f2">
+<div class="f"><label class="la" for="new-a">Side A is called</label><input id="new-a" maxlength="30" dir="auto" value="For" required></div>
+<div class="f"><label class="lb" for="new-b">Side B is called</label><input id="new-b" maxlength="30" dir="auto" value="Against" required></div>
+</div>
+<div class="err" id="new-err" role="alert"></div>
+<div class="row"><button class="btn ghost" type="button" id="new-cancel">Cancel</button><button class="btn" type="submit" id="new-submit">Post debate</button></div>
+</form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const S={sb:null,user:null,username:"",debates:new Map(),args:[],votes:[],loaded:false,peek:{},drafts:{},route:null};
+const OK=new Set(["a","b","u"]);
+function h(tag,props,...kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const c of kids)if(c!=null)e.append(c);return e}
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4200)}
+function status(m){const s=$("status");s.textContent=m||"";s.hidden=!m}
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const routeId=()=>{const m=/^#d-([0-9a-f-]{36})$/.exec(location.hash);return m&&m[1]};
+function tally(did){const t={b:{a:0,b:0,u:0},a:{a:0,b:0,u:0},nb:0,na:0,changed:0,gA:0,gB:0};
+for(const x of S.votes){if(x.debate_id!==did||!OK.has(x.stance_before))continue;const b=x.stance_before,a=x.stance_after;t.b[b]++;t.nb++;
+if(OK.has(a)){t.a[a]++;t.na++;if(a!==b)t.changed++;t.gA+=(a==="a")-(b==="a");t.gB+=(a==="b")-(b==="b")}}
+return t}
+const myVote=did=>(S.user&&S.votes.find(v=>v.debate_id===did&&v.user_id===S.user.id))||null;
+/* ---------- home ---------- */
+function renderList(){const box=$("list");box.replaceChildren();
+const ds=[...S.debates.values()];
+if(!ds.length){if(S.loaded)box.append(h("p",{class:"empty",text:"No debates yet. Start the first one."}));return}
+for(const d of ds){const n=S.args.filter(a=>a.debate_id===d.id).length,t=tally(d.id);
+box.append(h("a",{class:"card",href:"#d-"+d.id},h("h3",{dir:"auto",text:d.title}),
+h("div",{class:"vs"},h("span",{class:"chip a",dir:"auto",text:d.side_a}),h("span",{text:"vs"}),h("span",{class:"chip b",dir:"auto",text:d.side_b})),
+h("div",{class:"meta",text:plural(n,"argument")+" · "+plural(t.nb,"reader")+" took a side before reading · "+plural(t.changed,"mind")+" changed"})))}
+}
+/* ---------- debate ---------- */
+function pickButtons(box,d,key){box.replaceChildren();
+for(const [val,cls,label] of [["a","pa",d.side_a],["b","pb",d.side_b],["u","pu",key==="before"?"Undecided":"Still undecided"]])
+box.append(h("button",{type:"button",class:cls,"data-v":val,"aria-pressed":"false",dir:"auto",text:label,onclick:()=>castVote(d.id,key,val)}))}
+function openDebate(d){
+$("d-title").textContent=d.title;
+$("d-vs").replaceChildren(h("span",{class:"chip a",dir:"auto",text:d.side_a}),h("span",{text:"vs"}),h("span",{class:"chip b",dir:"auto",text:d.side_b}));
+pickButtons($("pick-before"),d,"before");pickButtons($("pick-after"),d,"after");
+$("side-a-l").textContent="Argue: "+d.side_a;$("side-b-l").textContent="Argue: "+d.side_b;
+$("arg-text").value=S.drafts[d.id]||"";countChars();$("args").replaceChildren();
+}
+function setBar(bar,leg,c,n,d){const [sa,su,sb]=bar.children,p=k=>n?(c[k]/n*100)+"%":"0%";
+sa.style.width=p("a");su.style.width=p("u");sb.style.width=p("b");
+leg.children[0].textContent=d.side_a+" "+c.a;leg.children[1].textContent="Undecided "+c.u;leg.children[2].textContent=c.b+" "+d.side_b}
+function updateDebate(d){
+const mine=myVote(d.id),open=!!mine||!!S.peek[d.id];
+$("p-before").hidden=open;$("d-body").hidden=!open;
+$("before-sub").textContent=S.user?"Arguments stay hidden until you answer. This first answer is locked in.":"Sign in to answer. Arguments stay hidden until you do, and your first answer is locked in.";
+$("p-after").hidden=!mine;$("p-compose").hidden=!S.user;
+for(const b of $("pick-after").children)b.setAttribute("aria-pressed",String(!!mine&&b.dataset.v===mine.stance_after));
+const box=$("args"),list=S.args.filter(a=>a.debate_id===d.id),seen=new Set();
+for(const a of list){seen.add("arg-"+a.id);let e=$("arg-"+a.id);
+if(!e){e=h("article",{class:"arg "+(a.side==="b"?"b":"a"),id:"arg-"+a.id},h("div",{class:"who"}),h("div",{class:"txt",dir:"auto",text:a.body}));box.append(e)}
+const who=S.user&&a.author===S.user.id?"You":((a.profiles&&a.profiles.username)||"Someone");
+e.firstChild.textContent=(a.side==="b"?d.side_b:d.side_a)+" · "+who}
+for(const e of [...box.children])if(!seen.has(e.id))e.remove();
+if(!list.length)box.append(h("p",{class:"empty",id:"arg-none",text:"No arguments yet. Open the case for either side."}));
+const t=tally(d.id),show=!!(mine&&mine.stance_after)||!!(S.user&&d.created_by===S.user.id);
+$("res-body").hidden=!show;$("res-hint").hidden=show;
+if(show){$("nb").textContent=plural(t.nb,"reader");$("na").textContent=plural(t.na,"reader");
+setBar($("bar-b"),$("leg-b"),t.b,t.nb,d);setBar($("bar-a"),$("leg-a"),t.a,t.na,d);
+const v=$("verdict");v.className="verdict";
+if(!t.na)v.textContent="No after-reading answers yet.";
+else if(t.gA>t.gB){v.textContent=d.side_a+" is changing more minds.";v.classList.add("wa")}
+else if(t.gB>t.gA){v.textContent=d.side_b+" is changing more minds.";v.classList.add("wb")}
+else v.textContent="Neither side has pulled ahead.";
+const sg=n=>(n>0?"+":"")+n;
+$("gains").textContent=t.na?plural(t.changed,"mind")+" changed. Net movement: "+d.side_a+" "+sg(t.gA)+", "+d.side_b+" "+sg(t.gB)+".":"The before-reading count above already shows where people started."}
+}
+/* ---------- routing and header ---------- */
+function update(){
+$("me-name").hidden=$("btn-signout").hidden=!S.user;$("btn-signin").hidden=!!S.user;
+$("me-name").textContent=S.username||"";
+const id=routeId(),d=id&&S.debates.get(id),key=d?"d:"+d.id:"home";
+$("view-home").hidden=!!d;$("view-debate").hidden=!d;
+if(id&&!d&&S.loaded&&S.route!=="missing"){S.route="missing";toast("That debate was not found.")}
+if(d){if(S.route!==key){S.route=key;openDebate(d);scrollTo(0,0)}updateDebate(d)}
+else{if(!id)S.route="home";renderList()}
+}
+addEventListener("hashchange",update);
+/* ---------- data ---------- */
+let loading=false;
+async function load(){
+if(!S.sb||loading)return;loading=true;
+try{
+const [d,a,v]=await Promise.all([
+S.sb.from("debates").select("id,title,side_a,side_b,created_by,created_at").order("created_at",{ascending:false}),
+S.sb.from("arguments").select("id,debate_id,side,body,author,created_at,profiles(username)").order("created_at",{ascending:true}),
+S.sb.from("votes").select("debate_id,user_id,stance_before,stance_after")]);
+const e=d.error||a.error||v.error;
+if(e){status("Debates could not be loaded: "+e.message+". Check that schema.sql was run in Supabase.")}
+else{S.debates=new Map(d.data.map(x=>[x.id,x]));S.args=a.data;S.votes=v.data;S.loaded=true;status("")}
+}catch(x){status("Debates could not be loaded. Check your connection and try again.")}
+loading=false;update();
+}
+async function loadProfile(){S.username="";if(!S.user)return;
+const {data}=await S.sb.from("profiles").select("username").eq("id",S.user.id).maybeSingle();
+S.username=(data&&data.username)||"";update()}
+/* ---------- writes ---------- */
+function needUser(){if(S.user)return true;openAuth("in");return false}
+async function castVote(did,key,val){
+if(!needUser())return;
+const mine=myVote(did);let res;
+if(key==="before"){if(mine)return;res=await S.sb.from("votes").insert({debate_id:did,stance_before:val})}
+else{if(!mine)return;res=await S.sb.from("votes").update({stance_after:val}).eq("debate_id",did).eq("user_id",S.user.id)}
+if(res.error)toast("Your answer could not be saved: "+res.error.message);
+await load();
+}
+function countChars(){$("arg-count").textContent=$("arg-text").value.length+" / 600"}
+$("arg-text").addEventListener("input",()=>{countChars();const id=routeId();if(id)S.drafts[id]=$("arg-text").value});
+$("post-arg").addEventListener("click",async()=>{
+const id=routeId();if(!id||!needUser())return;
+const t=$("arg-text").value.trim();if(!t){toast("Write your argument first.");return}
+const btn=$("post-arg");btn.disabled=true;
+const {error}=await S.sb.from("arguments").insert({debate_id:id,side:$("side-b").checked?"b":"a",body:t.slice(0,600)});
+btn.disabled=false;
+if(error){toast("Your argument could not be posted: "+error.message);return}
+$("arg-text").value="";delete S.drafts[id];countChars();await load()});
+$("peek").addEventListener("click",()=>{const id=routeId();if(id){S.peek[id]=true;update()}});
+const dlgNew=$("dlg-new");
+$("open-new").addEventListener("click",()=>{if(!S.sb){toast("Finish the setup first: add your Supabase details to this file.");return}if(!needUser())return;$("new-err").textContent="";dlgNew.showModal()});
+$("new-cancel").addEventListener("click",()=>dlgNew.close());
+$("form-new").addEventListener("submit",async e=>{e.preventDefault();
+const title=$("new-title").value.trim(),a=$("new-a").value.trim(),b=$("new-b").value.trim(),err=$("new-err");
+if(!title||!a||!b){err.textContent="Fill in the topic and both side names.";return}
+if(a.toLowerCase()===b.toLowerCase()){err.textContent="The two sides need different names.";return}
+const btn=$("new-submit");btn.disabled=true;
+const {data,error}=await S.sb.from("debates").insert({title,side_a:a,side_b:b}).select("id").single();
+btn.disabled=false;
+if(error){err.textContent="The debate could not be posted: "+error.message;return}
+$("form-new").reset();dlgNew.close();await load();location.hash="d-"+data.id});
+/* ---------- accounts ---------- */
+const dlgAuth=$("dlg-auth");let authMode="in";
+function openAuth(mode){if(!S.sb){toast("Finish the setup first: add your Supabase details to this file.");return}setAuthMode(mode);$("auth-err").textContent="";if(!dlgAuth.open)dlgAuth.showModal()}
+function setAuthMode(mode){authMode=mode;const up=mode==="up";
+$("tab-in").setAttribute("aria-selected",String(!up));$("tab-up").setAttribute("aria-selected",String(up));
+$("f-username").hidden=!up;$("pw-hint").hidden=!up;$("auth-username").required=up;
+$("auth-password").autocomplete=up?"new-password":"current-password";
+$("auth-submit").textContent=up?"Create account":"Sign in";$("auth-err").textContent=""}
+$("tab-in").addEventListener("click",()=>setAuthMode("in"));
+$("tab-up").addEventListener("click",()=>setAuthMode("up"));
+$("btn-signin").addEventListener("click",()=>openAuth("in"));
+$("auth-cancel").addEventListener("click",()=>dlgAuth.close());
+$("btn-signout").addEventListener("click",async()=>{await S.sb.auth.signOut();toast("You are signed out.")});
+$("form-auth").addEventListener("submit",async e=>{e.preventDefault();
+const email=$("auth-email").value.trim(),password=$("auth-password").value,err=$("auth-err"),btn=$("auth-submit");
+err.textContent="";btn.disabled=true;
+try{
+if(authMode==="up"){
+const username=$("auth-username").value.trim();
+if(!/^[\p{L}\p{N}_]{3,20}$/u.test(username)){err.textContent="Username must be 3 to 20 letters, numbers or underscores.";return}
+if(password.length<8){err.textContent="Password must be at least 8 characters.";return}
+const taken=await S.sb.from("profiles").select("id").ilike("username",username.replace(/_/g,"\\_")).limit(1);
+if(taken.data&&taken.data.length){err.textContent="That username is taken. Try another.";return}
+const {data,error}=await S.sb.auth.signUp({email,password,options:{data:{username},emailRedirectTo:location.origin+location.pathname}});
+if(error){err.textContent=error.message;return}
+$("form-auth").reset();dlgAuth.close();
+toast(data.session?"Account created. You are signed in.":"Account created. Open the link we emailed you, then sign in.");
+}else{
+const {error}=await S.sb.auth.signInWithPassword({email,password});
+if(error){err.textContent=error.message==="Invalid login credentials"?"Wrong email or password.":error.message;return}
+$("form-auth").reset();dlgAuth.close();
+}
+}catch(x){err.textContent="Could not reach the server. Check your connection and try again."}
+finally{btn.disabled=false}});
+/* ---------- start ---------- */
+function start(){
+update();
+if(!SUPABASE_URL||!SUPABASE_PUBLISHABLE_KEY){status("Setup needed: open this file in a text editor and paste your Supabase URL and publishable key near the top. See SETUP.md.");return}
+if(!window.supabase){status("The Supabase library did not load. Check your connection and reload.");return}
+S.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+S.sb.auth.onAuthStateChange((_event,session)=>{
+const u=session?session.user:null,changed=(u&&u.id)!==(S.user&&S.user.id);
+S.user=u;if(changed)setTimeout(()=>{loadProfile();load()},0);update()});
+load();
+setInterval(()=>{if(!document.hidden&&!dlgNew.open&&!dlgAuth.open)load()},15000);
+}
+start();
+</script>
+</body>
+</html>
