@@ -91,6 +91,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .verdict{font:700 20px/1.2 var(--display);margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .verdict.wa{color:var(--a)}.verdict.wb{color:var(--b)}
 .gains{color:var(--mute);font-size:14px;margin-top:4px;font-variant-numeric:tabular-nums}
+.bar.mini{height:8px;border-radius:4px;margin-top:10px}
+.split{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.split .ka{color:var(--a)}.split .kb{color:var(--b);text-align:end}.split .ku{color:var(--mute);text-align:center}
 dialog{border:2px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,460px)}
 dialog::backdrop{background:rgba(10,14,20,.55)}
 dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
@@ -156,9 +159,9 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <div class="pick" id="pick-after"></div>
 </section>
 <section class="panel" id="p-results">
-<h2>Result</h2>
-<p class="sub" id="res-hint">Give your after-reading answer to see how the room moved.</p>
-<div id="res-body" hidden>
+<h2>Where people stand</h2>
+<div id="res-body">
+<div class="bar-row"><div class="lab"><b>Right now</b><span id="nc"></span></div><div class="bar" id="bar-c"><span class="ba"></span><span class="bu"></span><span class="bb"></span></div><div class="legend" id="leg-c"><span class="ka"></span><span class="ku"></span><span class="kb"></span></div></div>
 <div class="bar-row"><div class="lab"><b>Before reading</b><span id="nb"></span></div><div class="bar" id="bar-b"><span class="ba"></span><span class="bu"></span><span class="bb"></span></div><div class="legend" id="leg-b"><span class="ka"></span><span class="ku"></span><span class="kb"></span></div></div>
 <div class="bar-row"><div class="lab"><b>After reading</b><span id="na"></span></div><div class="bar" id="bar-a"><span class="ba"></span><span class="bu"></span><span class="bb"></span></div><div class="legend" id="leg-a"><span class="ka"></span><span class="ku"></span><span class="kb"></span></div></div>
 <div class="verdict" id="verdict"></div>
@@ -186,8 +189,8 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <h2 id="dlg-h">Start a debate</h2>
 <div class="f"><label for="new-title">Topic, as a statement people can agree or disagree with</label><input id="new-title" maxlength="140" dir="auto" placeholder="e.g. Exams should be open-book" required></div>
 <div class="f2">
-<div class="f"><label class="la" for="new-a">Side A is called</label><input id="new-a" maxlength="30" dir="auto" value="For" required></div>
-<div class="f"><label class="lb" for="new-b">Side B is called</label><input id="new-b" maxlength="30" dir="auto" value="Against" required></div>
+<div class="f"><label class="la" for="new-a">Supporting side (green)</label><input id="new-a" maxlength="30" dir="auto" value="For" required></div>
+<div class="f"><label class="lb" for="new-b">Opposing side (red)</label><input id="new-b" maxlength="30" dir="auto" value="Against" required></div>
 </div>
 <div class="err" id="new-err" role="alert"></div>
 <div class="row"><button class="btn ghost" type="button" id="new-cancel">Cancel</button><button class="btn" type="submit" id="new-submit">Post debate</button></div>
@@ -200,63 +203,70 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 const $=id=>document.getElementById(id);
 const S={sb:null,user:null,username:"",debates:new Map(),args:[],votes:[],loaded:false,peek:{},drafts:{},route:null};
 const OK=new Set(["a","b","u"]);
+const PRO=/^(for|pro|yes|with|agree|support|true|مع|نعم|مؤيد|أؤيد|اؤيد|موافق|أوافق|اوافق|صح)$/i,CON=/^(against|con|no|disagree|oppose|false|ضد|لا|معارض|أعارض|اعارض|غير موافق|لا أوافق|لا اوافق|خطأ|خطا)$/i;
+/* g = the side drawn in green on the left, r = the side drawn in red on the right. A debate whose sides were entered the other way round is flipped for display only. */
+function vis(d){const f=CON.test(d.side_a.trim())&&PRO.test(d.side_b.trim());return f?{g:{k:"b",t:d.side_b},r:{k:"a",t:d.side_a}}:{g:{k:"a",t:d.side_a},r:{k:"b",t:d.side_b}}}
 function h(tag,props,...kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const c of kids)if(c!=null)e.append(c);return e}
 let toastT;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4200)}
 function status(m){const s=$("status");s.textContent=m||"";s.hidden=!m}
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 const routeId=()=>{const m=/^#d-([0-9a-f-]{36})$/.exec(location.hash);return m&&m[1]};
-function tally(did){const t={b:{a:0,b:0,u:0},a:{a:0,b:0,u:0},nb:0,na:0,changed:0,gA:0,gB:0};
+function tally(did){const t={b:{a:0,b:0,u:0},a:{a:0,b:0,u:0},c:{a:0,b:0,u:0},nb:0,na:0,changed:0,gain:{a:0,b:0}};
 for(const x of S.votes){if(x.debate_id!==did||!OK.has(x.stance_before))continue;const b=x.stance_before,a=x.stance_after;t.b[b]++;t.nb++;
-if(OK.has(a)){t.a[a]++;t.na++;if(a!==b)t.changed++;t.gA+=(a==="a")-(b==="a");t.gB+=(a==="b")-(b==="b")}}
+if(OK.has(a)){t.c[a]++;t.a[a]++;t.na++;if(a!==b)t.changed++;t.gain.a+=(a==="a")-(b==="a");t.gain.b+=(a==="b")-(b==="b")}else t.c[b]++}
 return t}
 const myVote=did=>(S.user&&S.votes.find(v=>v.debate_id===did&&v.user_id===S.user.id))||null;
 /* ---------- home ---------- */
 function renderList(){const box=$("list");box.replaceChildren();
 const ds=[...S.debates.values()];
 if(!ds.length){if(S.loaded)box.append(h("p",{class:"empty",text:"No debates yet. Start the first one."}));return}
-for(const d of ds){const n=S.args.filter(a=>a.debate_id===d.id).length,t=tally(d.id);
+for(const d of ds){const n=S.args.filter(a=>a.debate_id===d.id).length,t=tally(d.id),v=vis(d);
+const bar=h("div",{class:"bar mini"},h("span",{class:"ba"}),h("span",{class:"bu"}),h("span",{class:"bb"}));
+const leg=h("div",{class:"split"},h("span",{class:"ka",dir:"auto"}),h("span",{class:"ku"}),h("span",{class:"kb",dir:"auto"}));
+setBar(bar,leg,t.c,t.nb,v);
 box.append(h("a",{class:"card",href:"#d-"+d.id},h("h3",{dir:"auto",text:d.title}),
-h("div",{class:"vs"},h("span",{class:"chip a",dir:"auto",text:d.side_a}),h("span",{text:"vs"}),h("span",{class:"chip b",dir:"auto",text:d.side_b})),
-h("div",{class:"meta",text:plural(n,"argument")+" · "+plural(t.nb,"reader")+" took a side before reading · "+plural(t.changed,"mind")+" changed"})))}
+h("div",{class:"vs"},h("span",{class:"chip a",dir:"auto",text:v.g.t}),h("span",{text:"vs"}),h("span",{class:"chip b",dir:"auto",text:v.r.t})),
+bar,leg,
+h("div",{class:"meta",text:plural(n,"argument")+" · "+plural(t.nb,"voter")+" · "+plural(t.changed,"mind")+" changed"})))}
 }
 /* ---------- debate ---------- */
-function pickButtons(box,d,key){box.replaceChildren();
-for(const [val,cls,label] of [["a","pa",d.side_a],["b","pb",d.side_b],["u","pu",key==="before"?"Undecided":"Still undecided"]])
+function pickButtons(box,d,key){box.replaceChildren();const v=vis(d);
+for(const [val,cls,label] of [[v.g.k,"pa",v.g.t],[v.r.k,"pb",v.r.t],["u","pu",key==="before"?"Undecided":"Still undecided"]])
 box.append(h("button",{type:"button",class:cls,"data-v":val,"aria-pressed":"false",dir:"auto",text:label,onclick:()=>castVote(d.id,key,val)}))}
-function openDebate(d){
+function openDebate(d){const v=vis(d);
 $("d-title").textContent=d.title;
-$("d-vs").replaceChildren(h("span",{class:"chip a",dir:"auto",text:d.side_a}),h("span",{text:"vs"}),h("span",{class:"chip b",dir:"auto",text:d.side_b}));
+$("d-vs").replaceChildren(h("span",{class:"chip a",dir:"auto",text:v.g.t}),h("span",{text:"vs"}),h("span",{class:"chip b",dir:"auto",text:v.r.t}));
 pickButtons($("pick-before"),d,"before");pickButtons($("pick-after"),d,"after");
-$("side-a-l").textContent="Argue: "+d.side_a;$("side-b-l").textContent="Argue: "+d.side_b;
+$("side-a").value=v.g.k;$("side-b").value=v.r.k;
+$("side-a-l").textContent="Argue: "+v.g.t;$("side-b-l").textContent="Argue: "+v.r.t;
 $("arg-text").value=S.drafts[d.id]||"";countChars();$("args").replaceChildren();
 }
-function setBar(bar,leg,c,n,d){const [sa,su,sb]=bar.children,p=k=>n?(c[k]/n*100)+"%":"0%";
-sa.style.width=p("a");su.style.width=p("u");sb.style.width=p("b");
-leg.children[0].textContent=d.side_a+" "+c.a;leg.children[1].textContent="Undecided "+c.u;leg.children[2].textContent=c.b+" "+d.side_b}
+function setBar(bar,leg,c,n,v){const [sa,su,sb]=bar.children,p=k=>n?(c[k]/n*100)+"%":"0%";
+sa.style.width=p(v.g.k);su.style.width=p("u");sb.style.width=p(v.r.k);
+leg.children[0].textContent=v.g.t+" "+c[v.g.k];leg.children[1].textContent="Undecided "+c.u;leg.children[2].textContent=c[v.r.k]+" "+v.r.t}
 function updateDebate(d){
-const mine=myVote(d.id),open=!!mine||!!S.peek[d.id];
+const mine=myVote(d.id),open=!!mine||!!S.peek[d.id],v=vis(d);
 $("p-before").hidden=open;$("d-body").hidden=!open;
 $("before-sub").textContent=S.user?"Arguments stay hidden until you answer. This first answer is locked in.":"Sign in to answer. Arguments stay hidden until you do, and your first answer is locked in.";
 $("p-after").hidden=!mine;$("p-compose").hidden=!S.user;
 for(const b of $("pick-after").children)b.setAttribute("aria-pressed",String(!!mine&&b.dataset.v===mine.stance_after));
 const box=$("args"),list=S.args.filter(a=>a.debate_id===d.id),seen=new Set();
 for(const a of list){seen.add("arg-"+a.id);let e=$("arg-"+a.id);
-if(!e){e=h("article",{class:"arg "+(a.side==="b"?"b":"a"),id:"arg-"+a.id},h("div",{class:"who"}),h("div",{class:"txt",dir:"auto",text:a.body}));box.append(e)}
+if(!e){e=h("article",{class:"arg "+(a.side===v.r.k?"b":"a"),id:"arg-"+a.id},h("div",{class:"who"}),h("div",{class:"txt",dir:"auto",text:a.body}));box.append(e)}
 const who=S.user&&a.author===S.user.id?"You":((a.profiles&&a.profiles.username)||"Someone");
-e.firstChild.textContent=(a.side==="b"?d.side_b:d.side_a)+" · "+who}
+e.firstChild.textContent=(a.side===v.r.k?v.r.t:v.g.t)+" · "+who}
 for(const e of [...box.children])if(!seen.has(e.id))e.remove();
 if(!list.length)box.append(h("p",{class:"empty",id:"arg-none",text:"No arguments yet. Open the case for either side."}));
-const t=tally(d.id),show=!!(mine&&mine.stance_after)||!!(S.user&&d.created_by===S.user.id);
-$("res-body").hidden=!show;$("res-hint").hidden=show;
-if(show){$("nb").textContent=plural(t.nb,"reader");$("na").textContent=plural(t.na,"reader");
-setBar($("bar-b"),$("leg-b"),t.b,t.nb,d);setBar($("bar-a"),$("leg-a"),t.a,t.na,d);
-const v=$("verdict");v.className="verdict";
-if(!t.na)v.textContent="No after-reading answers yet.";
-else if(t.gA>t.gB){v.textContent=d.side_a+" is changing more minds.";v.classList.add("wa")}
-else if(t.gB>t.gA){v.textContent=d.side_b+" is changing more minds.";v.classList.add("wb")}
-else v.textContent="Neither side has pulled ahead.";
+const t=tally(d.id),gG=t.gain[v.g.k],gR=t.gain[v.r.k];
+$("nc").textContent=plural(t.nb,"voter");$("nb").textContent=plural(t.nb,"voter");$("na").textContent=plural(t.na,"voter");
+setBar($("bar-c"),$("leg-c"),t.c,t.nb,v);setBar($("bar-b"),$("leg-b"),t.b,t.nb,v);setBar($("bar-a"),$("leg-a"),t.a,t.na,v);
+const vd=$("verdict");vd.className="verdict";
+if(!t.na)vd.textContent="No after-reading answers yet.";
+else if(gG>gR){vd.textContent=v.g.t+" is changing more minds.";vd.classList.add("wa")}
+else if(gR>gG){vd.textContent=v.r.t+" is changing more minds.";vd.classList.add("wb")}
+else vd.textContent="Neither side has pulled ahead.";
 const sg=n=>(n>0?"+":"")+n;
-$("gains").textContent=t.na?plural(t.changed,"mind")+" changed. Net movement: "+d.side_a+" "+sg(t.gA)+", "+d.side_b+" "+sg(t.gB)+".":"The before-reading count above already shows where people started."}
+$("gains").textContent=t.na?plural(t.changed,"mind")+" changed. Net movement: "+v.g.t+" "+sg(gG)+", "+v.r.t+" "+sg(gR)+".":"Right now counts each person's latest answer.";
 }
 /* ---------- routing and header ---------- */
 function update(){
@@ -303,7 +313,7 @@ $("post-arg").addEventListener("click",async()=>{
 const id=routeId();if(!id||!needUser())return;
 const t=$("arg-text").value.trim();if(!t){toast("Write your argument first.");return}
 const btn=$("post-arg");btn.disabled=true;
-const {error}=await S.sb.from("arguments").insert({debate_id:id,side:$("side-b").checked?"b":"a",body:t.slice(0,600)});
+const {error}=await S.sb.from("arguments").insert({debate_id:id,side:$("side-b").checked?$("side-b").value:$("side-a").value,body:t.slice(0,600)});
 btn.disabled=false;
 if(error){toast("Your argument could not be posted: "+error.message);return}
 $("arg-text").value="";delete S.drafts[id];countChars();await load()});
