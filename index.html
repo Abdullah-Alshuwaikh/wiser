@@ -116,6 +116,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .send{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:8px}
 .send input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:var(--card);color:var(--ink);font:inherit}
 .merow{display:flex;align-items:center;gap:12px}
+button.online{border:0;background:none;padding:0;font-family:inherit}
+button.online:disabled{cursor:default}
+.danger{color:var(--b)}
 dialog{border:2px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,460px)}
 dialog::backdrop{background:rgba(10,14,20,.55)}
 dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
@@ -137,7 +140,7 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <header class="top">
 <a class="mark" href="#"><i aria-hidden="true"></i>Wiser</a>
 <div class="tools">
-<span class="online" id="online" hidden></span>
+<button class="online" id="online" type="button" hidden disabled></button>
 <button class="btn ghost sm" id="btn-chats" type="button" hidden>Chats<span class="badge" id="chat-badge" hidden></span></button>
 <button class="avbtn" id="btn-me" type="button" aria-label="Your profile" hidden></button>
 <button class="btn ghost" id="btn-signin" type="button">Sign in</button>
@@ -171,6 +174,7 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <h1 id="d-title" dir="auto"></h1>
 <div class="vs" id="d-vs"></div>
 <div class="meta" id="d-date"></div>
+<button class="link danger" id="d-del" type="button" hidden>Delete this debate</button>
 </div>
 <section class="panel" id="p-before">
 <h2>Before you read: where do you stand?</h2>
@@ -228,6 +232,11 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <div class="err" id="me-err" role="status"></div>
 <div class="row"><button class="btn ghost" type="button" id="btn-signout">Sign out</button><button class="btn" type="button" id="me-close">Done</button></div>
 </dialog>
+<dialog id="dlg-online" aria-labelledby="on-h">
+<h2 id="on-h">Online now</h2>
+<div id="on-list"></div>
+<div class="row"><span></span><button class="btn" type="button" id="on-close">Close</button></div>
+</dialog>
 <dialog id="dlg-new" aria-labelledby="dlg-h">
 <form id="form-new">
 <h2 id="dlg-h">Start a debate</h2>
@@ -245,7 +254,7 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const S={sb:null,user:null,debates:new Map(),args:[],votes:[],profiles:new Map(),chats:[],online:0,q:"",sort:"new",loaded:false,peek:{},drafts:{},route:null};
+const S={sb:null,user:null,debates:new Map(),args:[],votes:[],profiles:new Map(),chats:[],online:0,onlineIds:[],ch:null,q:"",sort:"new",loaded:false,peek:{},drafts:{},route:null};
 const OK=new Set(["a","b","u"]);
 const PRO=/^(for|pro|yes|with|agree|support|true|مع|نعم|مؤيد|أؤيد|اؤيد|موافق|أوافق|اوافق|صح)$/i,CON=/^(against|con|no|disagree|oppose|false|ضد|لا|معارض|أعارض|اعارض|غير موافق|لا أوافق|لا اوافق|خطأ|خطا)$/i;
 /* g = the side drawn in green on the left, r = the side drawn in red on the right. A debate whose sides were entered the other way round is flipped for display only. */
@@ -257,6 +266,7 @@ const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 const routeId=()=>{const m=/^#d-([0-9a-f-]{36})$/.exec(location.hash);return m&&m[1]};
 const chatId=()=>{const m=/^#c-([0-9a-f-]{36})$/.exec(location.hash);return m&&m[1]};
 const uname=id=>(S.profiles.get(id)||{}).username||"Someone";
+const isAdmin=()=>!!S.user&&(S.profiles.get(S.user.id)||{}).is_admin===true;
 function avatar(id,big){const p=S.profiles.get(id)||{},c="av"+(big?" big":"");
 if(typeof p.avatar_url==="string"&&p.avatar_url.startsWith("https://")){const i=h("img",{class:c,alt:""});i.src=p.avatar_url;return i}
 return h("span",{class:c,"aria-hidden":"true",text:(p.username||"?").slice(0,1).toUpperCase()})}
@@ -327,17 +337,32 @@ function update(){
 const u=S.user;$("btn-signin").hidden=!!u;$("btn-chats").hidden=!u;$("btn-me").hidden=!u;
 if(u){$("btn-me").replaceChildren(avatar(u.id));$("me-name").textContent=uname(u.id);
 const n=S.chats.filter(c=>c.status==="pending"&&c.recipient===u.id).length;$("chat-badge").hidden=!n;$("chat-badge").textContent=n}
-$("online").hidden=!S.online;$("online").textContent=S.online+" online";
+$("online").hidden=!S.online;$("online").textContent=S.online+" online";$("online").disabled=!isAdmin();
+if($("dlg-online").open)renderOnline();
 const id=routeId(),d=id&&S.debates.get(id),cid=chatId(),chat=u&&cid&&S.chats.find(c=>c.id===cid&&c.status==="accepted");
 const view=d?"debate":chat?"chat":u&&(cid||location.hash==="#chats")?"chats":"home";
 for(const k of ["home","debate","chats","chat"])$("view-"+k).hidden=view!==k;
 if(id&&!d&&S.loaded&&S.route!=="missing"){S.route="missing";toast("That debate was not found.")}
-if(view==="debate"){const key="d:"+d.id;if(S.route!==key){S.route=key;openDebate(d);scrollTo(0,0)}updateDebate(d)}
+if(view==="debate"){const key="d:"+d.id;if(S.route!==key){S.route=key;openDebate(d);scrollTo(0,0)}updateDebate(d);
+$("d-del").hidden=!(u&&(isAdmin()||d.created_by===u.id))}
 else if(view==="chat"){const key="c:"+cid;$("chat-title").textContent=uname(chat.requester===u.id?chat.recipient:chat.requester);
 if(S.route!==key){S.route=key;$("msgs").replaceChildren();scrollTo(0,0);loadMsgs()}}
 else if(view==="chats"){S.route="chats";renderChats()}
 else{if(!id)S.route="home";renderList()}
 }
+/* ---------- admin ---------- */
+function renderOnline(){const box=$("on-list"),ids=[...new Set(S.onlineIds)],guests=S.online-S.onlineIds.length;box.replaceChildren();
+for(const id of ids)box.append(h("div",{class:"rowitem"},avatar(id),h("div",{class:"grow",dir:"auto",text:uname(id)+(S.user&&id===S.user.id?" (you)":"")})));
+if(guests>0)box.append(h("p",{class:"meta",text:plural(guests,"visitor")+" not signed in"}));
+if(!ids.length&&guests<=0)box.append(h("p",{class:"empty",text:"Nobody is online."}))}
+$("online").addEventListener("click",()=>{if(!isAdmin())return;renderOnline();$("dlg-online").showModal()});
+$("on-close").addEventListener("click",()=>$("dlg-online").close());
+$("d-del").addEventListener("click",async()=>{const id=routeId(),d=id&&S.debates.get(id);if(!d||!S.user)return;
+if(!confirm("Delete this debate with all its arguments and votes? This cannot be undone."))return;
+const {data,error}=await S.sb.from("debates").delete().eq("id",id).select("id");
+if(error||!data||!data.length){toast("The debate could not be deleted"+(error?": "+error.message:"."));return}
+S.debates.delete(id);location.hash="";toast("Debate deleted.");await load()});
+function trackMe(){if(S.ch)try{S.ch.track({uid:S.user?S.user.id:null})}catch(x){}}
 /* ---------- private chats ---------- */
 function renderChats(){const box=$("chat-list"),u=S.user.id,other=c=>c.requester===u?c.recipient:c.requester;box.replaceChildren();
 const inc=S.chats.filter(c=>c.status==="pending"&&c.recipient===u),acc=S.chats.filter(c=>c.status==="accepted"),out=S.chats.filter(c=>c.status==="pending"&&c.requester===u);
@@ -382,7 +407,7 @@ const qs=[
 S.sb.from("debates").select("id,title,side_a,side_b,created_by,created_at").order("created_at",{ascending:false}),
 S.sb.from("arguments").select("id,debate_id,side,body,author,created_at").order("created_at",{ascending:true}),
 S.sb.from("votes").select("debate_id,user_id,stance_before,stance_after"),
-S.sb.from("profiles").select("id,username,avatar_url")];
+S.sb.from("profiles").select("id,username,avatar_url,is_admin")];
 if(S.user)qs.push(S.sb.from("chats").select("id,requester,recipient,status,created_at").order("created_at",{ascending:false}));
 const [d,a,v,p,c]=await Promise.all(qs),e=d.error||a.error||v.error||p.error||(c&&c.error);
 if(e){status("Debates could not be loaded: "+e.message+".")}
@@ -478,12 +503,12 @@ if(!window.supabase){status("The Supabase library did not load. Check your conne
 S.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 S.sb.auth.onAuthStateChange((_event,session)=>{
 const u=session?session.user:null,changed=(u&&u.id)!==(S.user&&S.user.id);
-S.user=u;if(changed)setTimeout(load,0);update()});
+S.user=u;if(changed)setTimeout(()=>{load();trackMe()},0);update()});
 load();
 setInterval(()=>{if(!document.hidden&&!dlgNew.open&&!dlgAuth.open&&!dlgMe.open)load()},15000);
 setInterval(()=>{if(!document.hidden&&chatId())loadMsgs()},4000);
 try{const key=crypto.randomUUID?crypto.randomUUID():String(Math.random()),ch=S.sb.channel("online",{config:{presence:{key}}});
-ch.on("presence",{event:"sync"},()=>{S.online=Object.keys(ch.presenceState()).length;update()}).subscribe(st=>{if(st==="SUBSCRIBED")ch.track({at:Date.now()})})}catch(x){}
+ch.on("presence",{event:"sync"},()=>{const st=Object.values(ch.presenceState());S.online=st.length;S.onlineIds=st.map(a=>a&&a[0]&&a[0].uid).filter(x=>typeof x==="string");update()}).subscribe(st=>{if(st==="SUBSCRIBED"){S.ch=ch;trackMe()}})}catch(x){}
 }
 start();
 </script>
