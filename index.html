@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wiser debates</title>
-<meta name="description" content="Two sides argue. Readers say where they stand before and after. The side that changes minds wins.">
+<meta name="description" content="Debates and posts. Two sides argue, and the one that convinces more people wins.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -16,10 +16,10 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gynsYCx1C3rJqyvYgTR9gg_HlZ6SxVz
 </script>
 <style>
 /* Layout idea: one narrow ballot-paper column; side A always pulls left, side B always pulls right. */
-:root{color-scheme:light;--paper:#f4f3fa;--card:#ffffff;--ink:#1d1b3a;--mute:#66647f;--line:#dddbea;--a:#087a5c;--a-soft:#dff3ec;--b:#c92a41;--b-soft:#fbe3e6;--u:#b3b1c6;--gold:#f0b429;--gold-soft:#fdf1cf;
+:root{color-scheme:light;--paper:#f4f3fa;--card:#ffffff;--ink:#1d1b3a;--mute:#66647f;--line:#dddbea;--a:#087a5c;--a-soft:#dff3ec;--b:#c92a41;--b-soft:#fbe3e6;--u:#b3b1c6;--gold:#f0b429;--gold-soft:#fdf1cf;--acc:#5546ff;--on-acc:#ffffff;
 --display:"Readex Pro","Segoe UI",Tahoma,sans-serif;--body:"Readex Pro","Segoe UI",Tahoma,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#121127;--card:#1c1a38;--ink:#eeedf8;--mute:#a3a1bd;--line:#322f57;--a:#3fd0a6;--a-soft:#123b33;--b:#ff8394;--b-soft:#47202a;--u:#5d5b7d;--gold:#f5c451;--gold-soft:#3d3113}}
-:root[data-theme="dark"]{color-scheme:dark;--paper:#121127;--card:#1c1a38;--ink:#eeedf8;--mute:#a3a1bd;--line:#322f57;--a:#3fd0a6;--a-soft:#123b33;--b:#ff8394;--b-soft:#47202a;--u:#5d5b7d;--gold:#f5c451;--gold-soft:#3d3113}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#121127;--card:#1c1a38;--ink:#eeedf8;--mute:#a3a1bd;--line:#322f57;--a:#3fd0a6;--a-soft:#123b33;--b:#ff8394;--b-soft:#47202a;--u:#5d5b7d;--gold:#f5c451;--gold-soft:#3d3113;--acc:#a79dff;--on-acc:#14122b}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#121127;--card:#1c1a38;--ink:#eeedf8;--mute:#a3a1bd;--line:#322f57;--a:#3fd0a6;--a-soft:#123b33;--b:#ff8394;--b-soft:#47202a;--u:#5d5b7d;--gold:#f5c451;--gold-soft:#3d3113;--acc:#a79dff;--on-acc:#14122b}
 [dir="rtl"] *{letter-spacing:0!important}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -188,14 +188,37 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 .pick .pa{background:var(--a-soft)}.pick .pb{background:var(--b-soft)}
 .find input,.find select,.f input,.f textarea,.compose textarea{border-radius:12px}
 dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+/* third pass: violet accent for actions, sticky header, percentages on the vote split */
+.head{position:sticky;top:0;z-index:4;margin:0 -16px;padding:0 16px;background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.btn{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.nav a[aria-current="page"]{color:var(--acc);border-bottom-color:var(--acc)}
+.sw button[aria-pressed="true"],.tabs button[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.card:hover{border-color:var(--acc)}
+.about{border:1px solid var(--line);background:var(--card);border-radius:50%;width:27px;height:27px;padding:0;font-size:12px;font-weight:700;color:var(--mute)}
+.tag{color:var(--acc);font-weight:600;text-decoration:none}
+.hot{display:inline-block;margin-top:14px;padding:2px 10px;border-radius:999px;background:var(--gold-soft);border:1px solid var(--gold);font-size:12px;font-weight:700}
+.hot+h3{margin-top:8px}
+.split,.legend{align-items:baseline}
+.split b,.legend b{font-size:20px;font-weight:700}
+.when{color:var(--mute);font-size:12px;margin-top:10px;font-variant-numeric:tabular-nums}
+.post .who{margin-bottom:8px}
+.post .av{width:36px;height:36px;font-size:15px}
+.taghead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;font-size:18px}
+#dlg-hi h2{font-size:24px;line-height:1.3;font-weight:700}
+#dlg-hi .sa{color:var(--a)}#dlg-hi .sb{color:var(--b)}
+#dlg-hi p{color:var(--mute);margin:10px 0 0}
+.f .btn{justify-self:start;margin-top:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="prefs">
 <div class="sw" role="group" aria-label="Theme" data-ta="Theme"><button type="button" data-theme-set="auto" data-t="Auto">Auto</button><button type="button" data-theme-set="light" data-t="Light">Light</button><button type="button" data-theme-set="dark" data-t="Dark">Dark</button></div>
+<button type="button" class="about" id="btn-about" aria-label="About Wiser" data-ta="About Wiser" data-keep>?</button>
 <div class="sw" role="group" aria-label="Language" data-ta="Language"><button type="button" data-lang-set="en" data-keep>English</button><button type="button" data-lang-set="ar" data-keep>العربية</button></div>
 </div>
+<div class="head">
 <header class="top">
 <a class="mark" href="#"><i aria-hidden="true"></i>Wiser</a>
 <div class="tools">
@@ -208,14 +231,15 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 <button class="btn sm" id="open-new" type="button" data-t="New debate">New debate</button>
 </div>
 </header>
-<nav class="nav" aria-label="Sections" data-ta="Sections"><a href="#" id="nav-explore" data-t="Debates">Debates</a><a href="#posts" id="nav-posts" data-t="Posts">Posts</a><a href="#mine" id="nav-mine" data-t="My debates">My debates</a><a href="#" id="nav-page" data-t="My page">My page</a></nav>
+<nav class="nav" aria-label="Sections" data-ta="Sections"><a href="#" id="nav-page" data-t="My page">My page</a><a href="#" id="nav-general" data-t="General">General</a><a href="#posts" id="nav-posts" data-t="Posts">Posts</a><a href="#debates" id="nav-debates" data-t="Debates">Debates</a></nav>
+</div>
 <p class="note" id="status" role="status" data-t="Loading debates…">Loading debates…</p>
 <main id="view-home">
-<section class="intro">
-<h1><span data-t="Two sides argue.">Two sides argue.</span> <span class="sa" data-t="The one that">The one that</span> <span class="sb" data-t="convinces more people">convinces more people</span> <span data-t="wins.">wins.</span></h1>
-<p data-t="Read both sides, then vote for the one that convinced you. One vote each, and you can change it.">Read both sides, then vote for the one that convinced you. One vote each, and you can change it.</p>
-</section>
-<div class="find"><input id="q" type="search" placeholder="Search debates" data-tp="Search debates" aria-label="Search debates" data-ta="Search debates" dir="auto"><select id="sort" aria-label="Sort debates" data-ta="Sort debates"><option value="new" data-t="Newest">Newest</option><option value="votes" data-t="Most votes">Most votes</option><option value="args" data-t="Most arguments">Most arguments</option><option value="following" data-t="Following">Following</option></select></div>
+<div class="taghead" id="tag-head" hidden><b id="tag-name" dir="auto"></b><a class="link" style="margin:0" href="#" data-t="Show everything">Show everything</a></div>
+<div class="list" id="feed"></div>
+</main>
+<main id="view-debates" hidden>
+<div class="find"><input id="q" type="search" placeholder="Search debates" data-tp="Search debates" aria-label="Search debates" data-ta="Search debates" dir="auto"><select id="sort" aria-label="Sort debates" data-ta="Sort debates"><option value="hot" data-t="Hot 🔥">Hot 🔥</option><option value="new" data-t="Newest">Newest</option><option value="votes" data-t="Most votes">Most votes</option><option value="args" data-t="Most arguments">Most arguments</option><option value="following" data-t="Following">Following</option></select></div>
 <div class="list" id="list"></div>
 </main>
 <main id="view-posts" hidden>
@@ -228,13 +252,8 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 <div class="find"><select id="pf" aria-label="Filter posts" data-ta="Filter posts"><option value="all" data-t="All posts">All posts</option><option value="following" data-t="People I follow">People I follow</option></select></div>
 <div class="list" id="post-list"></div>
 </main>
-<main id="view-mine" hidden>
-<div class="dh" style="margin-top:18px"><h1 data-t="My debates">My debates</h1></div>
-<p class="meta" data-t="Debates you started, argued in or voted on.">Debates you started, argued in or voted on.</p>
-<div class="list" id="mine-list"></div>
-</main>
 <main id="view-chats" hidden>
-<a class="back" href="#" data-t="← All debates">← All debates</a>
+<a class="back" href="#debates" data-t="← All debates">← All debates</a>
 <div class="dh"><h1 data-t="Private chats">Private chats</h1></div>
 <p class="meta" data-t="To start one, open a debate and tap Chat → next to a person's name. They have to accept before either of you can write.">To start one, open a debate and tap Chat → next to a person's name. They have to accept before either of you can write.</p>
 <div id="chat-list"></div>
@@ -246,17 +265,21 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 <form class="send" id="form-msg"><input id="msg-text" maxlength="1000" dir="auto" placeholder="Write a message" data-tp="Write a message" aria-label="Message" data-ta="Message" autocomplete="off"><button class="btn" type="submit" id="msg-send" data-t="Send">Send</button></form>
 </main>
 <main id="view-user" hidden>
-<a class="back" href="#" data-t="← All debates">← All debates</a>
+<a class="back" href="#debates" data-t="← All debates">← All debates</a>
 <div class="uhead"><span id="u-av"></span><div><h1 id="u-name" dir="auto"></h1><div class="meta" id="u-meta"></div></div></div>
 <p class="bio" id="u-bio" dir="auto"></p>
-<div class="acts"><button class="btn sm" id="u-follow" type="button" hidden></button><button class="btn ghost sm" id="u-chat" type="button" hidden data-t="Chat →">Chat →</button><button class="btn ghost sm" id="u-edit" type="button" hidden data-t="Edit profile">Edit profile</button></div>
+<div class="acts"><button class="btn sm" id="u-follow" type="button" hidden></button><button class="btn ghost sm" id="u-chat" type="button" hidden data-t="Chat →">Chat →</button><button class="btn ghost sm" id="u-edit" type="button" hidden data-t="Edit profile">Edit profile</button><button class="btn ghost sm" id="u-give" type="button" hidden data-t="Give tokens">Give tokens</button></div>
 <h2 class="sec" data-t="Posts">Posts</h2>
 <div class="list" id="u-posts" style="margin-top:10px"></div>
 <h2 class="sec" data-t="Debates started">Debates started</h2>
 <div class="list" id="u-list" style="margin-top:10px"></div>
+<div id="u-mine" hidden>
+<h2 class="sec" data-t="Debates you took part in">Debates you took part in</h2>
+<div class="list" id="mine-list" style="margin-top:10px"></div>
+</div>
 </main>
 <main id="view-debate" hidden>
-<a class="back" href="#" data-t="← All debates">← All debates</a>
+<a class="back" href="#debates" data-t="← All debates">← All debates</a>
 <div class="dh">
 <h1 id="d-title" dir="auto"></h1>
 <div class="vs" id="d-vs"></div>
@@ -315,6 +338,7 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 <a class="link" id="me-page" href="#" data-t="View my page">View my page</a>
 <div class="f" id="me-picf" style="margin-top:14px"><label for="me-file" data-t="Profile picture">Profile picture</label><input id="me-file" type="file" accept="image/*"><small data-t="It is cropped to a square and shown next to your arguments.">It is cropped to a square and shown next to your arguments.</small></div>
 <div class="f" id="me-biof"><label for="me-bio" data-t="Bio">Bio</label><textarea id="me-bio" maxlength="200" dir="auto" placeholder="A few words about you (optional)" data-tp="A few words about you (optional)"></textarea></div>
+<div class="f" id="me-namef"><label for="me-newname" data-t="Change your name">Change your name</label><input id="me-newname" maxlength="20" dir="auto" autocomplete="off"><button class="btn ghost sm" type="button" id="me-rename" data-t="Change name · 25 tokens">Change name · 25 tokens</button></div>
 <div class="err" id="me-err" role="status"></div>
 <div class="row"><button class="btn ghost" type="button" id="btn-signout" data-t="Sign out">Sign out</button><button class="btn" type="button" id="me-close" data-t="Save">Save</button></div>
 </dialog>
@@ -337,15 +361,22 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 <div class="row"><button class="btn ghost" type="button" id="new-cancel" data-t="Cancel">Cancel</button><button class="btn" type="submit" id="new-submit" data-t="Post debate · 10 tokens">Post debate · 10 tokens</button></div>
 </form>
 </dialog>
+<dialog id="dlg-hi" aria-labelledby="hi-h">
+<h2 id="hi-h"><span data-t="Two sides argue.">Two sides argue.</span> <span class="sa" data-t="The one that">The one that</span> <span class="sb" data-t="convinces more people">convinces more people</span> <span data-t="wins.">wins.</span></h2>
+<p data-t="Read both sides, then vote for the one that convinced you. One vote each, and you can change it.">Read both sides, then vote for the one that convinced you. One vote each, and you can change it.</p>
+<p data-t="The more people take part in a debate, the hotter it gets 🔥 and the higher it appears in Debates.">The more people take part in a debate, the hotter it gets 🔥 and the higher it appears in Debates.</p>
+<p data-t="You can also write posts, follow people, and add #tags to posts and debates.">You can also write posts, follow people, and add #tags to posts and debates.</p>
+<div class="row"><span></span><button class="btn" type="button" id="hi-close" data-t="Start">Start</button></div>
+</dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 </div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const S={sb:null,user:null,debates:new Map(),args:[],votes:[],profiles:new Map(),chats:[],follows:[],posts:[],pf:"all",online:0,onlineIds:[],ch:null,q:"",sort:"new",loaded:false,peek:{},drafts:{},route:null};
+const S={sb:null,user:null,debates:new Map(),args:[],votes:[],profiles:new Map(),chats:[],follows:[],posts:[],pf:"all",online:0,onlineIds:[],ch:null,q:"",sort:"hot",loaded:false,peek:{},drafts:{},route:null};
 const OK=new Set(["a","b","u"]);
 const AR=window.WISER_AR||{};
-const ARN={argument:"الحجج",voter:"المصوّتون",changed:"غيّروا رأيهم",follower:"المتابِعون",visitor:"زوّار"};
+const ARN={argument:"الحجج",voter:"المصوّتون",changed:"غيّروا رأيهم",follower:"المتابِعون",visitor:"زوّار",participant:"المشاركون"};
 const store={get(k){try{return localStorage.getItem(k)}catch(x){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(x){}}};
 let LANG="en";
 const T=(k,...a)=>{let r=(LANG==="ar"&&AR[k])||k;a.forEach((v,i)=>{r=r.replace("{"+i+"}",v)});return r};
@@ -388,6 +419,14 @@ c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("
 const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85)),path=S.user.id+"/"+Date.now()+".jpg";
 const up=await S.sb.storage.from("pictures").upload(path,blob,{contentType:"image/jpeg"});if(up.error)throw up.error;
 return S.sb.storage.from("pictures").getPublicUrl(path).data.publicUrl}
+function fmtWhen(s){const d=new Date(s);return isNaN(d)?"":d.toLocaleString(LANG==="ar"?"ar-u-nu-latn":undefined,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})}
+const TAG=/#[\p{L}\p{N}_]+/gu;
+function rich(t,link){t=String(t);const out=[];let i=0;for(const m of t.matchAll(TAG)){if(m.index>i)out.push(t.slice(i,m.index));
+out.push(link?h("a",{class:"tag",href:"#tag/"+encodeURIComponent(m[0].slice(1)),text:m[0]}):h("span",{class:"tag",text:m[0]}));i=m.index+m[0].length}
+if(i<t.length)out.push(t.slice(i));return out}
+const hasTag=(t,tag)=>[...String(t).matchAll(TAG)].some(m=>m[0].slice(1).toLowerCase()===tag);
+const tagOf=()=>{const m=/^#tag\/(.+)$/.exec(location.hash);if(!m)return null;try{return decodeURIComponent(m[1]).toLowerCase()}catch(x){return null}};
+function heat(d){const s=new Set();for(const a of S.args)if(a.debate_id===d.id)s.add(a.author);for(const v of S.votes)if(v.debate_id===d.id)s.add(v.user_id);return s.size}
 function fmtDate(s){const d=new Date(s);return isNaN(d)?"":d.toLocaleDateString(LANG==="ar"?"ar-u-nu-latn":undefined,{day:"numeric",month:"short",year:"numeric"})}
 function tally(did){const t={c:{a:0,b:0,u:0},nb:0};
 for(const x of S.votes){if(x.debate_id!==did||!OK.has(x.stance_before))continue;t.c[OK.has(x.stance_after)?x.stance_after:x.stance_before]++;t.nb++}
@@ -398,26 +437,35 @@ function followedIn(d,mine){const ids=new Set();if(!mine.size)return [];if(mine.
 for(const a of S.args)if(a.debate_id===d.id&&mine.has(a.author))ids.add(a.author);for(const v of S.votes)if(v.debate_id===d.id&&mine.has(v.user_id))ids.add(v.user_id);return [...ids]}
 const myVote=did=>(S.user&&S.votes.find(v=>v.debate_id===did&&v.user_id===S.user.id))||null;
 /* ---------- home ---------- */
-function card(d,mine){const v=vis(d),n=S.args.filter(a=>a.debate_id===d.id).length,t=tally(d.id),fi=followedIn(d,mine||myFollows());
+function card(d,mine){const v=vis(d),n=S.args.filter(a=>a.debate_id===d.id).length,t=tally(d.id),fi=followedIn(d,mine||myFollows()),ht=heat(d);
 const bar=h("div",{class:"bar mini"},h("span",{class:"ba"}),h("span",{class:"bu"}),h("span",{class:"bb"}));
 const leg=h("div",{class:"split"},h("span",{class:"ka",dir:"auto"}),h("span",{class:"ku"}),h("span",{class:"kb",dir:"auto"}));
 setBar(bar,leg,t.c,t.nb,v);
-return h("a",{class:"card",href:"#d-"+d.id},h("h3",{dir:"auto",text:d.title}),pic(d.image_url),
+return h("a",{class:"card",href:"#d-"+d.id},ht>=3?h("span",{class:"hot",text:"🔥 "+T("Hot")}):null,h("h3",{dir:"auto"},...rich(d.title,false)),pic(d.image_url),
 bar,leg,
-h("div",{class:"meta",text:T("Posted {0}",fmtDate(d.created_at))+" · "+N(n,"argument")+" · "+N(t.nb,"voter")}),
-fi.length?h("div",{class:"meta fol"},...fi.slice(0,3).map(id=>avatar(id)),h("span",{dir:"auto",text:fi.length>1?T("{0} and {1} more you follow took part",uname(fi[0]),fi.length-1):T("{0} took part",uname(fi[0]))})):null)}
+h("div",{class:"meta",text:N(ht,"participant")+" · "+N(n,"argument")+" · "+N(t.nb,"voter")}),
+fi.length?h("div",{class:"meta fol"},...fi.slice(0,3).map(id=>avatar(id)),h("span",{dir:"auto",text:fi.length>1?T("{0} and {1} more you follow took part",uname(fi[0]),fi.length-1):T("{0} took part",uname(fi[0]))})):null,
+h("div",{class:"when",text:fmtWhen(d.created_at)}))}
 function renderList(){const box=$("list");box.replaceChildren();
 const q=S.q.trim().toLowerCase(),fol=S.sort==="following";
-let ds=[...S.debates.values()].map(d=>({d,n:S.args.filter(a=>a.debate_id===d.id).length,nb:tally(d.id).nb}));
+let ds=[...S.debates.values()].map(d=>({d,n:S.args.filter(a=>a.debate_id===d.id).length,nb:tally(d.id).nb,ht:heat(d)}));
 if(q)ds=ds.filter(x=>(x.d.title+" "+x.d.side_a+" "+x.d.side_b).toLowerCase().includes(q));
-if(S.sort==="votes")ds.sort((x,y)=>y.nb-x.nb);else if(S.sort==="args")ds.sort((x,y)=>y.n-x.n);
+if(S.sort==="votes")ds.sort((x,y)=>y.nb-x.nb);else if(S.sort==="args")ds.sort((x,y)=>y.n-x.n);else if(S.sort==="hot")ds.sort((x,y)=>y.ht-x.ht);
 const mine=myFollows();if(fol)ds=ds.filter(x=>followedIn(x.d,mine).length);
 if(!ds.length){if(S.loaded)box.append(h("p",{class:"empty",text:T(q?"No debates match your search.":fol?"No debates from people you follow yet.":"No debates yet. Start the first one.")}));return}
 for(const x of ds)box.append(card(x.d,mine))}
+/* ---------- general feed: posts and debates together, newest first; a #tag narrows it ---------- */
+function renderFeed(){const box=$("feed"),tag=tagOf(),mine=myFollows();box.replaceChildren();
+$("tag-head").hidden=!tag;$("tag-name").textContent=tag?"#"+tag:"";
+let items=[...[...S.debates.values()].map(d=>({k:"d",x:d,t:d.title})),...S.posts.map(p=>({k:"p",x:p,t:p.body}))];
+if(tag)items=items.filter(i=>hasTag(i.t,tag));
+items.sort((a,b)=>new Date(b.x.created_at)-new Date(a.x.created_at));
+if(!items.length&&S.loaded)box.append(h("p",{class:"empty",text:T(tag?"Nothing with this tag yet.":"Nothing here yet. Start a debate or write a post.")}));
+for(const i of items)box.append(i.k==="d"?card(i.x,mine):postCard(i.x))}
 /* ---------- posts ---------- */
 function postCard(p){const u=S.user,can=!!u&&(p.author===u.id||isAdmin());
-return h("article",{class:"post"},h("div",{class:"who"},avatar(p.author),nameEl(p.author),h("span",{class:"meta",text:fmtDate(p.created_at)}),
-can?h("button",{class:"link danger",type:"button",text:T("Delete"),onclick:()=>delPost(p.id)}):null),h("div",{class:"txt",dir:"auto",text:p.body}),pic(p.image_url))}
+return h("article",{class:"post"},h("div",{class:"who"},avatar(p.author),nameEl(p.author),
+can?h("button",{class:"link danger",type:"button",text:T("Delete"),onclick:()=>delPost(p.id)}):null),h("div",{class:"txt",dir:"auto"},...rich(p.body,true)),pic(p.image_url),h("div",{class:"when",text:fmtWhen(p.created_at)}))}
 function renderPosts(){const box=$("post-list"),fol=S.pf==="following",mine=myFollows();box.replaceChildren();
 $("post-compose").hidden=!S.user||amGuest();
 const ps=fol?S.posts.filter(p=>mine.has(p.author)):S.posts;
@@ -436,17 +484,16 @@ if(error){toast(T("Your post could not be published: {0}",error.message));return
 $("post-text").value="";$("post-file").value="";await load()});
 function renderMine(){const box=$("mine-list"),u=S.user.id,ids=new Set();box.replaceChildren();
 for(const a of S.args)if(a.author===u)ids.add(a.debate_id);for(const v of S.votes)if(v.user_id===u)ids.add(v.debate_id);
-const ds=[...S.debates.values()].filter(d=>d.created_by===u||ids.has(d.id));
+const ds=[...S.debates.values()].filter(d=>d.created_by!==u&&ids.has(d.id));
 if(!ds.length)box.append(h("p",{class:"empty",text:T("Nothing here yet. Vote or argue in a debate and it will show up here.")}));
 for(const d of ds)box.append(card(d))}
-$("nav-mine").addEventListener("click",e=>{if(!S.user){e.preventDefault();openAuth("in")}});
 $("nav-page").addEventListener("click",e=>{e.preventDefault();if(!needUser())return;if(amGuest()){toast(T("Guests have no personal page. Create an account to get one."));return}location.hash="u-"+S.user.id});
 function renderUser(p){const u=S.user,self=!!u&&u.id===p.id,can=!!u&&!amGuest()&&!self,fol=S.follows.filter(f=>f.followee===p.id).length,ing=S.follows.filter(f=>f.follower===p.id).length,mine=!!u&&S.follows.some(f=>f.follower===u.id&&f.followee===p.id);
 $("u-av").replaceChildren(avatar(p.id,true));$("u-name").textContent=p.username;
 $("u-meta").textContent=N(fol,"follower")+" · "+T("{0} following",ing)+(self?" · "+T("{0} tokens",p.tokens||0):"");
 $("u-bio").textContent=p.bio||"";$("u-bio").hidden=!p.bio;
 const fb=$("u-follow");fb.hidden=!can;fb.textContent=T(mine?"Following":"Follow");fb.className="btn sm"+(mine?" ghost":"");fb.dataset.on=mine?"1":"";
-$("u-chat").hidden=!can;$("u-edit").hidden=!self;
+$("u-chat").hidden=!can;$("u-edit").hidden=!self;$("u-give").hidden=!isAdmin();$("u-mine").hidden=!self;if(self)renderMine();
 const pb=$("u-posts"),ps=S.posts.filter(x=>x.author===p.id);pb.replaceChildren();
 if(!ps.length)pb.append(h("p",{class:"empty",text:T("No posts yet.")}));for(const x of ps)pb.append(postCard(x));
 const box=$("u-list"),ds=[...S.debates.values()].filter(d=>d.created_by===p.id);box.replaceChildren();
@@ -457,12 +504,17 @@ const r=$("u-follow").dataset.on?await S.sb.from("follows").delete().eq("followe
 if(r.error)toast(T("That could not be saved: {0}",r.error.message));await load()});
 $("u-chat").addEventListener("click",()=>{const id=userId();if(id)requestChat(id)});
 $("u-edit").addEventListener("click",()=>$("btn-me").click());
+$("u-give").addEventListener("click",async()=>{const id=userId();if(!id||!isAdmin())return;
+const a=prompt(T("How many tokens do you want to give {0}?",uname(id)),"50");if(a===null)return;const n=Number(a);
+if(!Number.isInteger(n)||n<1){toast(T("Enter a whole number above zero."));return}
+const {data,error}=await S.sb.rpc("grant_tokens",{target:id,amount:n});
+toast(error?T("The tokens could not be given: {0}",error.message):T("{0} now has {1} tokens.",uname(id),data));await load()});
 /* ---------- debate ---------- */
 function pickButtons(box,d){box.replaceChildren();const v=vis(d);
 for(const [val,cls,label] of [[v.g.k,"pa",v.g.t],[v.r.k,"pb",v.r.t],["u","pu",T("Undecided")]])
 box.append(h("button",{type:"button",class:cls,"data-v":val,"aria-pressed":"false",dir:"auto",text:label,onclick:()=>castVote(d.id,val)}))}
 function openDebate(d){const v=vis(d);
-$("d-title").textContent=d.title;$("d-pic").replaceChildren(...[pic(d.image_url)].filter(Boolean));$("d-date").replaceChildren(T("Posted {0} by",fmtDate(d.created_at))+" ",nameEl(d.created_by));
+$("d-title").replaceChildren(...rich(d.title,true));$("d-pic").replaceChildren(...[pic(d.image_url)].filter(Boolean));$("d-date").replaceChildren(T("Posted {0} by",fmtWhen(d.created_at))+" ",nameEl(d.created_by));
 $("d-vs").replaceChildren(h("span",{class:"chip a",dir:"auto",text:v.g.t}),h("span",{text:T("vs")}),h("span",{class:"chip b",dir:"auto",text:v.r.t}));
 pickButtons($("pick-vote"),d);
 $("side-a").value=v.g.k;$("side-b").value=v.r.k;
@@ -471,14 +523,15 @@ $("arg-text").value=S.drafts[d.id]||"";countChars();$("args").replaceChildren();
 }
 function setBar(bar,leg,c,n,v){const [sa,su,sb]=bar.children,p=k=>n?(c[k]/n*100)+"%":"0%";
 sa.style.width=p(v.g.k);su.style.width=p("u");sb.style.width=p(v.r.k);
-leg.children[0].textContent=v.g.t+" "+c[v.g.k];leg.children[1].textContent=T("Undecided")+" "+c.u;leg.children[2].textContent=c[v.r.k]+" "+v.r.t}
+const pc=k=>(n?Math.round(c[k]/n*100):0)+"%";
+leg.children[0].replaceChildren(v.g.t+" ",h("b",{text:pc(v.g.k)}));leg.children[1].textContent=T("Undecided")+" "+c.u;leg.children[2].replaceChildren(h("b",{text:pc(v.r.k)})," "+v.r.t)}
 function updateDebate(d){
 const mine=voteOf(myVote(d.id)),v=vis(d);
 $("p-compose").hidden=!S.user;
 for(const b of $("pick-vote").children)b.setAttribute("aria-pressed",String(b.dataset.v===mine));
 const box=$("args"),list=S.args.filter(a=>a.debate_id===d.id),seen=new Set();
 for(const a of list){seen.add("arg-"+a.id);let e=$("arg-"+a.id);
-if(!e){e=h("article",{class:"arg "+(a.side===v.r.k?"b":"a"),id:"arg-"+a.id},h("div",{class:"who"}),h("div",{class:"txt",dir:"auto",text:a.body}),pic(a.image_url));box.append(e)}
+if(!e){e=h("article",{class:"arg "+(a.side===v.r.k?"b":"a"),id:"arg-"+a.id},h("div",{class:"who"}),h("div",{class:"txt",dir:"auto"},...rich(a.body,true)),pic(a.image_url));box.append(e)}
 const own=S.user&&a.author===S.user.id;
 e.firstChild.replaceChildren(...[avatar(a.author),h("span",{dir:"auto",text:(a.side===v.r.k?v.r.t:v.g.t)+" ·"}),own?h("span",{text:T("You")}):nameEl(a.author),
 own||amGuest()?null:h("button",{class:"chat",type:"button",title:T("Send a private chat request"),text:T("Chat →"),onclick:()=>requestChat(a.author)})].filter(Boolean))}
@@ -502,10 +555,10 @@ $("online").hidden=!S.online;$("online").textContent=T("{0} online",S.online);$(
 if($("dlg-online").open)renderOnline();
 const id=routeId(),d=id&&S.debates.get(id),cid=chatId(),chat=u&&cid&&S.chats.find(c=>c.id===cid&&c.status==="accepted");
 const pid=userId(),pp=pid&&S.profiles.get(pid),page=pp&&!pp.is_guest?pp:null;
-const view=d?"debate":chat?"chat":u&&(cid||location.hash==="#chats")?"chats":page?"user":location.hash==="#posts"?"posts":u&&location.hash==="#mine"?"mine":"home";
-for(const k of ["home","debate","chats","chat","user","mine","posts"])$("view-"+k).hidden=view!==k;
+const view=d?"debate":chat?"chat":u&&(cid||location.hash==="#chats")?"chats":page?"user":location.hash==="#posts"?"posts":location.hash==="#debates"?"debates":"home";
+for(const k of ["home","debate","chats","chat","user","debates","posts"])$("view-"+k).hidden=view!==k;
 const cur=(el,on)=>{if(on)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")};
-cur($("nav-explore"),view==="home");cur($("nav-posts"),view==="posts");cur($("nav-mine"),view==="mine");cur($("nav-page"),view==="user"&&!!u&&pid===u.id);
+cur($("nav-general"),view==="home");cur($("nav-posts"),view==="posts");cur($("nav-debates"),view==="debates");cur($("nav-page"),view==="user"&&!!u&&pid===u.id);
 if(id&&!d&&S.loaded&&S.route!=="missing"){S.route="missing";toast(T("That debate was not found."))}
 if(view==="debate"){const key="d:"+d.id;if(S.route!==key){S.route=key;openDebate(d);scrollTo(0,0)}updateDebate(d);
 $("d-del").hidden=!(u&&(isAdmin()||d.created_by===u.id))}
@@ -513,9 +566,9 @@ else if(view==="chat"){const key="c:"+cid;$("chat-title").textContent=uname(chat
 if(S.route!==key){S.route=key;$("msgs").replaceChildren();scrollTo(0,0);loadMsgs()}}
 else if(view==="chats"){S.route="chats";renderChats()}
 else if(view==="user"){const key="u:"+pid;if(S.route!==key){S.route=key;scrollTo(0,0)}renderUser(page)}
-else if(view==="mine"){if(S.route!=="mine"){S.route="mine";scrollTo(0,0)}renderMine()}
+else if(view==="debates"){if(S.route!=="debates"){S.route="debates";scrollTo(0,0)}renderList()}
 else if(view==="posts"){if(S.route!=="posts"){S.route="posts";scrollTo(0,0)}renderPosts()}
-else{if(!id)S.route="home";renderList()}
+else{const key="home:"+location.hash;if(!id&&S.route!==key){S.route=key;scrollTo(0,0)}renderFeed()}
 }
 /* ---------- admin ---------- */
 function renderOnline(){const box=$("on-list"),ids=[...new Set(S.onlineIds)],guests=S.online-S.onlineIds.length;box.replaceChildren();
@@ -528,7 +581,7 @@ $("d-del").addEventListener("click",async()=>{const id=routeId(),d=id&&S.debates
 if(!confirm(T("Delete this debate with all its arguments and votes? This cannot be undone.")))return;
 const {data,error}=await S.sb.from("debates").delete().eq("id",id).select("id");
 if(error||!data||!data.length){toast(T("The debate could not be deleted.")+(error?" "+error.message:""));return}
-S.debates.delete(id);location.hash="";toast(T("Debate deleted."));await load()});
+S.debates.delete(id);location.hash="debates";toast(T("Debate deleted."));await load()});
 function trackMe(){if(S.ch)try{S.ch.track({uid:S.user?S.user.id:null})}catch(x){}}
 /* ---------- private chats ---------- */
 function renderChats(){const box=$("chat-list"),u=S.user.id,other=c=>c.requester===u?c.recipient:c.requester;box.replaceChildren();
@@ -570,7 +623,7 @@ addEventListener("hashchange",update);
 let sx=null,sy=0;
 addEventListener("touchstart",e=>{const t=e.touches[0];sy=t.clientY;sx=e.touches.length===1&&!document.querySelector("dialog[open]")&&!e.target.closest("input,textarea,select")?t.clientX:null},{passive:true});
 addEventListener("touchend",e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)<70||Math.abs(dy)>50)return;
-const u=S.user,tabs=["","posts"].concat(u?["mine"]:[],u&&!amGuest()?["u-"+u.id]:[]),i=tabs.indexOf(location.hash.slice(1));if(i<0)return;
+const u=S.user,tabs=(u&&!amGuest()?["u-"+u.id]:[]).concat(["","posts","debates"]),i=tabs.indexOf(location.hash.slice(1));if(i<0)return;
 const j=i+(dx<0?1:-1)*(LANG==="ar"?-1:1);if(j>=0&&j<tabs.length)location.hash=tabs[j]},{passive:true});
 /* ---------- data ---------- */
 let loading=false,again=false;
@@ -655,9 +708,19 @@ if(dlgAuth.open)dlgAuth.close();toast(T("You are in as a guest. You can vote and
 $("auth-guest").addEventListener("click",guestIn);$("btn-guest").addEventListener("click",guestIn);
 const dlgMe=$("dlg-me");
 $("btn-me").addEventListener("click",()=>{const p=S.profiles.get(S.user.id)||{},g=amGuest();$("me-err").textContent="";$("me-av").replaceChildren(avatar(S.user.id,true));
-$("me-tok").textContent=T("{0} tokens · next 50 in {1}",p.tokens||0,nextIn(p));$("me-tok").hidden=g;$("me-guest").hidden=!g;$("me-picf").hidden=g;$("me-biof").hidden=g;
+$("me-tok").textContent=T("{0} tokens · next 50 in {1}",p.tokens||0,nextIn(p));$("me-tok").hidden=g;$("me-guest").hidden=!g;$("me-picf").hidden=g;$("me-biof").hidden=g;$("me-namef").hidden=g;$("me-newname").value="";
 $("me-page").hidden=g;$("me-page").href="#u-"+S.user.id;$("me-bio").value=p.bio||"";$("me-close").textContent=T(g?"Done":"Save");dlgMe.showModal()});
 $("me-page").addEventListener("click",()=>dlgMe.close());
+$("me-rename").addEventListener("click",async()=>{const err=$("me-err"),n=$("me-newname").value.trim(),p=(S.user&&S.profiles.get(S.user.id))||{};
+if(!/^[\p{L}\p{N}_]{3,20}$/u.test(n)){err.textContent=T("Username must be 3 to 20 letters, numbers or underscores.");return}
+if(n===p.username){err.textContent=T("That is already your name.");return}
+if((p.tokens||0)<25){err.textContent=T("You need 25 tokens to change your name.");return}
+$("me-rename").disabled=true;const {error}=await S.sb.rpc("change_username",{new_name:n});$("me-rename").disabled=false;
+if(error){err.textContent=/taken|duplicate/i.test(error.message)?T("That username is taken. Try another."):T("The name could not be changed: {0}",error.message);return}
+$("me-newname").value="";await load();$("me-tok").textContent=T("{0} tokens · next 50 in {1}",(S.profiles.get(S.user.id)||{}).tokens||0,nextIn(S.profiles.get(S.user.id)||{}));err.textContent=T("Your name is now {0}.",n)});
+const dlgHi=$("dlg-hi");
+$("hi-close").addEventListener("click",()=>{store.set("wiser-hi","1");dlgHi.close()});
+$("btn-about").addEventListener("click",()=>{if(!dlgHi.open)dlgHi.showModal()});
 $("me-close").addEventListener("click",async()=>{const p=(S.user&&S.profiles.get(S.user.id))||{},b=$("me-bio").value.trim().slice(0,200);
 if(S.user&&!amGuest()&&b!==(p.bio||"")){const r=await S.sb.from("profiles").update({bio:b||null}).eq("id",S.user.id);
 if(r.error){$("me-err").textContent=T("Your bio could not be saved: {0}",r.error.message);return}await load()}
@@ -704,7 +767,8 @@ S.sb.auth.onAuthStateChange((_event,session)=>{
 const u=session?session.user:null,changed=(u&&u.id)!==(S.user&&S.user.id);
 S.user=u;if(changed)claimAt=0;if(changed)setTimeout(()=>{load();trackMe()},0);update()});
 load();
-setInterval(()=>{if(!document.hidden&&!dlgNew.open&&!dlgAuth.open&&!dlgMe.open)load()},15000);
+if(!store.get("wiser-hi"))try{dlgHi.showModal()}catch(x){}
+setInterval(()=>{if(!document.hidden&&!dlgNew.open&&!dlgAuth.open&&!dlgMe.open&&!dlgHi.open)load()},15000);
 setInterval(()=>{if(!document.hidden&&chatId())loadMsgs()},4000);
 try{const key=crypto.randomUUID?crypto.randomUUID():String(Math.random()),ch=S.sb.channel("online",{config:{presence:{key}}});
 ch.on("presence",{event:"sync"},()=>{const st=Object.values(ch.presenceState());S.online=st.length;S.onlineIds=st.map(a=>a&&a[0]&&a[0].uid).filter(x=>typeof x==="string");update()}).subscribe(st=>{if(st==="SUBSCRIBED"){S.ch=ch;trackMe()}})}catch(x){}
