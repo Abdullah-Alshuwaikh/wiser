@@ -107,7 +107,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .find input{flex:1}
 .arg .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .arg .who button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline}
-.arg .who button b{display:inline-block;margin-inline-start:6px;padding:0 7px;border:1px solid currentColor;border-radius:999px;font-size:11px;font-weight:600}
 .sec{font:700 16px var(--display);margin-top:22px}
 .rowitem{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;text-decoration:none;color:inherit}
 .rowitem .grow{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
@@ -122,6 +121,14 @@ button.online:disabled{cursor:default}
 .danger{color:var(--b)}
 .pic{display:block;max-width:100%;border-radius:10px;margin-top:10px}
 .card .pic{width:100%;max-height:180px;object-fit:cover}
+.tok{font-size:13px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums}
+.arg .who a,.plain{color:inherit}
+.arg .who .chat{text-decoration:none;padding:0 7px;border:1px solid currentColor;border-radius:999px;font-size:11px}
+.uhead{display:flex;align-items:center;gap:14px;margin-top:8px}
+.uhead h1{font-size:26px;font-weight:800;overflow-wrap:anywhere}
+.bio{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.f textarea{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);color:var(--ink);font:inherit;width:100%;min-height:70px;resize:vertical}
 dialog{border:2px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,460px)}
 dialog::backdrop{background:rgba(10,14,20,.55)}
 dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
@@ -144,6 +151,7 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <a class="mark" href="#"><i aria-hidden="true"></i>Wiser</a>
 <div class="tools">
 <button class="online" id="online" type="button" hidden disabled></button>
+<span class="tok" id="tok" hidden></span>
 <button class="btn ghost sm" id="btn-chats" type="button" hidden>Chats<span class="badge" id="chat-badge" hidden></span></button>
 <button class="avbtn" id="btn-me" type="button" aria-label="Your profile" hidden></button>
 <button class="btn ghost" id="btn-signin" type="button">Sign in</button>
@@ -156,13 +164,13 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <h1>Two sides argue. <span class="sa">The one that</span> <span class="sb">changes minds</span> wins.</h1>
 <p>Say where you stand before you read. Say again after. We count both, so a debate is won by persuading people, not by starting with the bigger crowd.</p>
 </section>
-<div class="find"><input id="q" type="search" placeholder="Search debates" aria-label="Search debates" dir="auto"><select id="sort" aria-label="Sort debates"><option value="new">Newest</option><option value="votes">Most votes</option><option value="args">Most arguments</option></select></div>
+<div class="find"><input id="q" type="search" placeholder="Search debates" aria-label="Search debates" dir="auto"><select id="sort" aria-label="Sort debates"><option value="new">Newest</option><option value="votes">Most votes</option><option value="args">Most arguments</option><option value="following">Following</option></select></div>
 <div class="list" id="list"></div>
 </main>
 <main id="view-chats" hidden>
 <a class="back" href="#">← All debates</a>
 <div class="dh"><h1>Private chats</h1></div>
-<p class="meta">To start one, open a debate and tap a person's name on their argument. They have to accept before either of you can write.</p>
+<p class="meta">To start one, open a debate and tap "Chat →" next to a person's name. They have to accept before either of you can write.</p>
 <div id="chat-list"></div>
 </main>
 <main id="view-chat" hidden>
@@ -170,6 +178,14 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <div class="dh"><h1 id="chat-title" dir="auto"></h1></div>
 <div class="msgs" id="msgs"></div>
 <form class="send" id="form-msg"><input id="msg-text" maxlength="1000" dir="auto" placeholder="Write a message" aria-label="Message" autocomplete="off"><button class="btn" type="submit" id="msg-send">Send</button></form>
+</main>
+<main id="view-user" hidden>
+<a class="back" href="#">← All debates</a>
+<div class="uhead"><span id="u-av"></span><div><h1 id="u-name" dir="auto"></h1><div class="meta" id="u-meta"></div></div></div>
+<p class="bio" id="u-bio" dir="auto"></p>
+<div class="acts"><button class="btn sm" id="u-follow" type="button" hidden></button><button class="btn ghost sm" id="u-chat" type="button" hidden>Chat →</button><button class="btn ghost sm" id="u-edit" type="button" hidden>Edit profile</button></div>
+<h2 class="sec">Debates started</h2>
+<div class="list" id="u-list" style="margin-top:10px"></div>
 </main>
 <main id="view-debate" hidden>
 <a class="back" href="#">← All debates</a>
@@ -228,14 +244,20 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <div class="f"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required><small id="pw-hint" hidden>At least 8 characters.</small></div>
 <div class="err" id="auth-err" role="alert"></div>
 <div class="row"><button class="btn ghost" type="button" id="auth-cancel">Cancel</button><button class="btn" type="submit" id="auth-submit">Sign in</button></div>
+<button class="link" type="button" id="auth-guest">Continue as guest</button>
+<p class="meta" id="auth-guest-note">Guests can vote and argue, but get no tokens or personal page.</p>
 </form>
 </dialog>
 <dialog id="dlg-me" aria-labelledby="me-h">
 <h2 id="me-h">Your profile</h2>
 <div class="merow"><span id="me-av"></span><b id="me-name" dir="auto"></b></div>
-<div class="f" style="margin-top:14px"><label for="me-file">Profile picture</label><input id="me-file" type="file" accept="image/*"><small>It is cropped to a square and shown next to your arguments.</small></div>
+<p class="meta" id="me-tok"></p>
+<p class="meta" id="me-guest" hidden>You are a guest. You can vote and argue, but guests get no tokens, no personal page and cannot send chat requests. Create an account to get them.</p>
+<a class="link" id="me-page" href="#">View my page</a>
+<div class="f" id="me-picf" style="margin-top:14px"><label for="me-file">Profile picture</label><input id="me-file" type="file" accept="image/*"><small>It is cropped to a square and shown next to your arguments.</small></div>
+<div class="f" id="me-biof"><label for="me-bio">Bio</label><textarea id="me-bio" maxlength="200" dir="auto" placeholder="A few words about you (optional)"></textarea></div>
 <div class="err" id="me-err" role="status"></div>
-<div class="row"><button class="btn ghost" type="button" id="btn-signout">Sign out</button><button class="btn" type="button" id="me-close">Done</button></div>
+<div class="row"><button class="btn ghost" type="button" id="btn-signout">Sign out</button><button class="btn" type="button" id="me-close">Save</button></div>
 </dialog>
 <dialog id="dlg-online" aria-labelledby="on-h">
 <h2 id="on-h">Online now</h2>
@@ -251,6 +273,7 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <div class="f"><label class="lb" for="new-b">Opposing side (red)</label><input id="new-b" maxlength="30" dir="auto" value="Against" required></div>
 </div>
 <div class="f"><label for="new-file">Picture to discuss (optional)</label><input id="new-file" type="file" accept="image/*"></div>
+<p class="meta" id="new-cost"></p>
 <div class="err" id="new-err" role="alert"></div>
 <div class="row"><button class="btn ghost" type="button" id="new-cancel">Cancel</button><button class="btn" type="submit" id="new-submit">Post debate</button></div>
 </form>
@@ -260,7 +283,7 @@ dialog h2{font-size:22px;font-weight:800;margin-bottom:14px}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const S={sb:null,user:null,debates:new Map(),args:[],votes:[],profiles:new Map(),chats:[],online:0,onlineIds:[],ch:null,q:"",sort:"new",loaded:false,peek:{},drafts:{},route:null};
+const S={sb:null,user:null,debates:new Map(),args:[],votes:[],profiles:new Map(),chats:[],follows:[],online:0,onlineIds:[],ch:null,q:"",sort:"new",loaded:false,peek:{},drafts:{},route:null};
 const OK=new Set(["a","b","u"]);
 const PRO=/^(for|pro|yes|with|agree|support|true|مع|نعم|مؤيد|أؤيد|اؤيد|موافق|أوافق|اوافق|صح)$/i,CON=/^(against|con|no|disagree|oppose|false|ضد|لا|معارض|أعارض|اعارض|غير موافق|لا أوافق|لا اوافق|خطأ|خطا)$/i;
 /* g = the side drawn in green on the left, r = the side drawn in red on the right. A debate whose sides were entered the other way round is flipped for display only. */
@@ -272,6 +295,11 @@ const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 const routeId=()=>{const m=/^#d-([0-9a-f-]{36})$/.exec(location.hash);return m&&m[1]};
 const chatId=()=>{const m=/^#c-([0-9a-f-]{36})$/.exec(location.hash);return m&&m[1]};
 const uname=id=>(S.profiles.get(id)||{}).username||"Someone";
+const userId=()=>{const m=/^#u-([0-9a-f-]{36})$/.exec(location.hash);return m&&m[1]};
+const isGuest=id=>(S.profiles.get(id)||{}).is_guest===true;
+const amGuest=()=>!!S.user&&(S.user.is_anonymous===true||isGuest(S.user.id));
+const nameEl=id=>isGuest(id)||!S.profiles.has(id)?h("span",{dir:"auto",text:uname(id)}):h("a",{class:"plain",href:"#u-"+id,dir:"auto",text:uname(id)});
+function nextIn(p){const ms=new Date(p.last_grant).getTime()+864e5-Date.now();if(!p.last_grant||!(ms>0))return "a moment";const m=Math.ceil(ms/6e4);return Math.floor(m/60)+"h "+(m%60)+"m"}
 const isAdmin=()=>!!S.user&&(S.profiles.get(S.user.id)||{}).is_admin===true;
 function avatar(id,big){const p=S.profiles.get(id)||{},c="av"+(big?" big":"");
 if(typeof p.avatar_url==="string"&&p.avatar_url.startsWith("https://")){const i=h("img",{class:c,alt:""});i.src=p.avatar_url;return i}
@@ -290,27 +318,42 @@ if(OK.has(a)){t.c[a]++;t.a[a]++;t.na++;if(a!==b)t.changed++;t.gain.a+=(a==="a")-
 return t}
 const myVote=did=>(S.user&&S.votes.find(v=>v.debate_id===did&&v.user_id===S.user.id))||null;
 /* ---------- home ---------- */
-function renderList(){const box=$("list");box.replaceChildren();
-const q=S.q.trim().toLowerCase();
-let ds=[...S.debates.values()].map(d=>({d,n:S.args.filter(a=>a.debate_id===d.id).length,t:tally(d.id)}));
-if(q)ds=ds.filter(x=>(x.d.title+" "+x.d.side_a+" "+x.d.side_b).toLowerCase().includes(q));
-if(S.sort==="votes")ds.sort((x,y)=>y.t.nb-x.t.nb);else if(S.sort==="args")ds.sort((x,y)=>y.n-x.n);
-if(!ds.length){if(S.loaded)box.append(h("p",{class:"empty",text:q?"No debates match your search.":"No debates yet. Start the first one."}));return}
-for(const {d,n,t} of ds){const v=vis(d);
+function card(d){const v=vis(d),n=S.args.filter(a=>a.debate_id===d.id).length,t=tally(d.id);
 const bar=h("div",{class:"bar mini"},h("span",{class:"ba"}),h("span",{class:"bu"}),h("span",{class:"bb"}));
 const leg=h("div",{class:"split"},h("span",{class:"ka",dir:"auto"}),h("span",{class:"ku"}),h("span",{class:"kb",dir:"auto"}));
 setBar(bar,leg,t.c,t.nb,v);
-box.append(h("a",{class:"card",href:"#d-"+d.id},h("h3",{dir:"auto",text:d.title}),pic(d.image_url),
+return h("a",{class:"card",href:"#d-"+d.id},h("h3",{dir:"auto",text:d.title}),pic(d.image_url),
 h("div",{class:"vs"},h("span",{class:"chip a",dir:"auto",text:v.g.t}),h("span",{text:"vs"}),h("span",{class:"chip b",dir:"auto",text:v.r.t})),
 bar,leg,
-h("div",{class:"meta",text:"Posted "+fmtDate(d.created_at)+" · "+plural(n,"argument")+" · "+plural(t.nb,"voter")+" · "+plural(t.changed,"mind")+" changed"})))}
-}
+h("div",{class:"meta",text:"Posted "+fmtDate(d.created_at)+" · "+plural(n,"argument")+" · "+plural(t.nb,"voter")+" · "+plural(t.changed,"mind")+" changed"}))}
+function renderList(){const box=$("list");box.replaceChildren();
+const q=S.q.trim().toLowerCase(),fol=S.sort==="following";
+let ds=[...S.debates.values()].map(d=>({d,n:S.args.filter(a=>a.debate_id===d.id).length,nb:tally(d.id).nb}));
+if(q)ds=ds.filter(x=>(x.d.title+" "+x.d.side_a+" "+x.d.side_b).toLowerCase().includes(q));
+if(S.sort==="votes")ds.sort((x,y)=>y.nb-x.nb);else if(S.sort==="args")ds.sort((x,y)=>y.n-x.n);
+else if(fol){const mine=new Set(S.follows.filter(f=>S.user&&f.follower===S.user.id).map(f=>f.followee));ds=ds.filter(x=>mine.has(x.d.created_by))}
+if(!ds.length){if(S.loaded)box.append(h("p",{class:"empty",text:q?"No debates match your search.":fol?"No debates from people you follow yet.":"No debates yet. Start the first one."}));return}
+for(const x of ds)box.append(card(x.d))}
+function renderUser(p){const u=S.user,self=!!u&&u.id===p.id,can=!!u&&!amGuest()&&!self,fol=S.follows.filter(f=>f.followee===p.id).length,ing=S.follows.filter(f=>f.follower===p.id).length,mine=!!u&&S.follows.some(f=>f.follower===u.id&&f.followee===p.id);
+$("u-av").replaceChildren(avatar(p.id,true));$("u-name").textContent=p.username;
+$("u-meta").textContent=plural(fol,"follower")+" · "+ing+" following"+(self?" · "+(p.tokens||0)+" tokens":"");
+$("u-bio").textContent=p.bio||"";$("u-bio").hidden=!p.bio;
+const fb=$("u-follow");fb.hidden=!can;fb.textContent=mine?"Following":"Follow";fb.className="btn sm"+(mine?" ghost":"");fb.dataset.on=mine?"1":"";
+$("u-chat").hidden=!can;$("u-edit").hidden=!self;
+const box=$("u-list"),ds=[...S.debates.values()].filter(d=>d.created_by===p.id);box.replaceChildren();
+if(!ds.length)box.append(h("p",{class:"empty",text:"No debates started yet."}));
+for(const d of ds)box.append(card(d))}
+$("u-follow").addEventListener("click",async()=>{const id=userId();if(!id||!S.user)return;
+const r=$("u-follow").dataset.on?await S.sb.from("follows").delete().eq("follower",S.user.id).eq("followee",id):await S.sb.from("follows").insert({followee:id});
+if(r.error)toast("That could not be saved: "+r.error.message);await load()});
+$("u-chat").addEventListener("click",()=>{const id=userId();if(id)requestChat(id)});
+$("u-edit").addEventListener("click",()=>$("btn-me").click());
 /* ---------- debate ---------- */
 function pickButtons(box,d,key){box.replaceChildren();const v=vis(d);
 for(const [val,cls,label] of [[v.g.k,"pa",v.g.t],[v.r.k,"pb",v.r.t],["u","pu",key==="before"?"Undecided":"Still undecided"]])
 box.append(h("button",{type:"button",class:cls,"data-v":val,"aria-pressed":"false",dir:"auto",text:label,onclick:()=>castVote(d.id,key,val)}))}
 function openDebate(d){const v=vis(d);
-$("d-title").textContent=d.title;$("d-pic").replaceChildren(...[pic(d.image_url)].filter(Boolean));$("d-date").textContent="Posted "+fmtDate(d.created_at)+" by "+uname(d.created_by);
+$("d-title").textContent=d.title;$("d-pic").replaceChildren(...[pic(d.image_url)].filter(Boolean));$("d-date").replaceChildren("Posted "+fmtDate(d.created_at)+" by ",nameEl(d.created_by));
 $("d-vs").replaceChildren(h("span",{class:"chip a",dir:"auto",text:v.g.t}),h("span",{text:"vs"}),h("span",{class:"chip b",dir:"auto",text:v.r.t}));
 pickButtons($("pick-before"),d,"before");pickButtons($("pick-after"),d,"after");
 $("side-a").value=v.g.k;$("side-b").value=v.r.k;
@@ -330,8 +373,8 @@ const box=$("args"),list=S.args.filter(a=>a.debate_id===d.id),seen=new Set();
 for(const a of list){seen.add("arg-"+a.id);let e=$("arg-"+a.id);
 if(!e){e=h("article",{class:"arg "+(a.side===v.r.k?"b":"a"),id:"arg-"+a.id},h("div",{class:"who"}),h("div",{class:"txt",dir:"auto",text:a.body}),pic(a.image_url));box.append(e)}
 const own=S.user&&a.author===S.user.id;
-const who=own?h("span",{text:"You"}):h("button",{type:"button",dir:"auto",title:"Send a private chat request",onclick:()=>requestChat(a.author)},uname(a.author),h("b",{text:"Chat →"}));
-e.firstChild.replaceChildren(avatar(a.author),h("span",{dir:"auto",text:(a.side===v.r.k?v.r.t:v.g.t)+" ·"}),who)}
+e.firstChild.replaceChildren(...[avatar(a.author),h("span",{dir:"auto",text:(a.side===v.r.k?v.r.t:v.g.t)+" ·"}),own?h("span",{text:"You"}):nameEl(a.author),
+own||amGuest()?null:h("button",{class:"chat",type:"button",title:"Send a private chat request",text:"Chat →",onclick:()=>requestChat(a.author)})].filter(Boolean))}
 for(const e of [...box.children])if(!seen.has(e.id))e.remove();
 if(!list.length)box.append(h("p",{class:"empty",id:"arg-none",text:"No arguments yet. Open the case for either side."}));
 const t=tally(d.id),gG=t.gain[v.g.k],gR=t.gain[v.r.k];
@@ -347,20 +390,23 @@ $("gains").textContent=t.na?plural(t.changed,"mind")+" changed. Net movement: "+
 }
 /* ---------- routing and header ---------- */
 function update(){
-const u=S.user;$("btn-signin").hidden=!!u;$("btn-chats").hidden=!u;$("btn-me").hidden=!u;
+const u=S.user,g=amGuest(),me=u&&S.profiles.get(u.id);$("btn-signin").hidden=!!u&&!g;
+$("tok").hidden=!me||g;$("tok").textContent=((me&&me.tokens)||0)+" tokens";$("btn-chats").hidden=!u;$("btn-me").hidden=!u;
 if(u){$("btn-me").replaceChildren(avatar(u.id));$("me-name").textContent=uname(u.id);
 const n=S.chats.filter(c=>c.status==="pending"&&c.recipient===u.id).length;$("chat-badge").hidden=!n;$("chat-badge").textContent=n}
 $("online").hidden=!S.online;$("online").textContent=S.online+" online";$("online").disabled=!isAdmin();
 if($("dlg-online").open)renderOnline();
 const id=routeId(),d=id&&S.debates.get(id),cid=chatId(),chat=u&&cid&&S.chats.find(c=>c.id===cid&&c.status==="accepted");
-const view=d?"debate":chat?"chat":u&&(cid||location.hash==="#chats")?"chats":"home";
-for(const k of ["home","debate","chats","chat"])$("view-"+k).hidden=view!==k;
+const pid=userId(),pp=pid&&S.profiles.get(pid),page=pp&&!pp.is_guest?pp:null;
+const view=d?"debate":chat?"chat":u&&(cid||location.hash==="#chats")?"chats":page?"user":"home";
+for(const k of ["home","debate","chats","chat","user"])$("view-"+k).hidden=view!==k;
 if(id&&!d&&S.loaded&&S.route!=="missing"){S.route="missing";toast("That debate was not found.")}
 if(view==="debate"){const key="d:"+d.id;if(S.route!==key){S.route=key;openDebate(d);scrollTo(0,0)}updateDebate(d);
 $("d-del").hidden=!(u&&(isAdmin()||d.created_by===u.id))}
 else if(view==="chat"){const key="c:"+cid;$("chat-title").textContent=uname(chat.requester===u.id?chat.recipient:chat.requester);
 if(S.route!==key){S.route=key;$("msgs").replaceChildren();scrollTo(0,0);loadMsgs()}}
 else if(view==="chats"){S.route="chats";renderChats()}
+else if(view==="user"){const key="u:"+pid;if(S.route!==key){S.route=key;scrollTo(0,0)}renderUser(page)}
 else{if(!id)S.route="home";renderList()}
 }
 /* ---------- admin ---------- */
@@ -388,7 +434,8 @@ for(const c of acc)box.append(h("a",{class:"rowitem",href:"#c-"+c.id},avatar(oth
 if(out.length)box.append(h("h2",{class:"sec",text:"Waiting for an answer"}));
 for(const c of out)box.append(h("div",{class:"rowitem"},avatar(c.recipient),h("div",{class:"grow",dir:"auto",text:uname(c.recipient)}),h("span",{class:"meta",text:"Request sent"})));
 }
-async function requestChat(pid){if(!needUser())return;const u=S.user.id,ex=S.chats.find(c=>(c.requester===u&&c.recipient===pid)||(c.requester===pid&&c.recipient===u));
+async function requestChat(pid){if(!needUser())return;if(amGuest()){toast("Guests can't send chat requests. Create an account to do that.");return}
+const u=S.user.id,ex=S.chats.find(c=>(c.requester===u&&c.recipient===pid)||(c.requester===pid&&c.recipient===u));
 if(ex){if(ex.status==="accepted")location.hash="c-"+ex.id;else if(ex.status==="pending"&&ex.recipient===u)location.hash="chats";
 else toast(ex.status==="pending"?"You already sent "+uname(pid)+" a chat request.":"That chat request was declined.");return}
 const {error}=await S.sb.from("chats").insert({recipient:pid});
@@ -421,15 +468,23 @@ const qs=[
 S.sb.from("debates").select("id,title,side_a,side_b,created_by,created_at,image_url").order("created_at",{ascending:false}),
 S.sb.from("arguments").select("id,debate_id,side,body,author,created_at,image_url").order("created_at",{ascending:true}),
 S.sb.from("votes").select("debate_id,user_id,stance_before,stance_after"),
-S.sb.from("profiles").select("id,username,avatar_url,is_admin")];
+S.sb.from("profiles").select("id,username,avatar_url,is_admin,bio,tokens,last_grant,is_guest"),
+S.sb.from("follows").select("follower,followee")];
 if(S.user)qs.push(S.sb.from("chats").select("id,requester,recipient,status,created_at").order("created_at",{ascending:false}));
-const [d,a,v,p,c]=await Promise.all(qs),e=d.error||a.error||v.error||p.error||(c&&c.error);
+const [d,a,v,p,f,c]=await Promise.all(qs),e=d.error||a.error||v.error||p.error||f.error||(c&&c.error);
 if(e){status("Debates could not be loaded: "+e.message+".")}
-else{S.debates=new Map(d.data.map(x=>[x.id,x]));S.args=a.data;S.votes=v.data;S.profiles=new Map(p.data.map(x=>[x.id,x]));if(c)S.chats=c.data;else if(!S.user)S.chats=[];S.loaded=true;status("")}
+else{S.debates=new Map(d.data.map(x=>[x.id,x]));S.args=a.data;S.votes=v.data;S.profiles=new Map(p.data.map(x=>[x.id,x]));S.follows=f.data;if(c)S.chats=c.data;else if(!S.user)S.chats=[];S.loaded=true;status("")}
 }catch(x){status("Debates could not be loaded. Check your connection and try again.")}
 loading=false;update();
-if(again||uid!==(S.user&&S.user.id)){again=false;load()}
+if(again||uid!==(S.user&&S.user.id)){again=false;load()}else claim();
 }
+/* 50 tokens once every 24 hours, handed out by the server when a signed-in member visits. */
+let claiming=false,claimAt=0;
+async function claim(){const p=S.user&&S.profiles.get(S.user.id);if(!p||p.is_guest||claiming||Date.now()<claimAt)return;
+if(p.last_grant&&Date.now()-new Date(p.last_grant).getTime()<864e5)return;
+claiming=true;const {data,error}=await S.sb.rpc("claim_tokens");claiming=false;
+if(error||typeof data!=="number"){claimAt=Date.now()+6e5;return}
+p.tokens=data;p.last_grant=new Date().toISOString();toast("You received your 50 daily tokens.");update()}
 /* ---------- writes ---------- */
 function needUser(){if(S.user)return true;openAuth("in");return false}
 async function castVote(did,key,val){
@@ -453,7 +508,10 @@ if(error){toast("Your argument could not be posted: "+error.message);return}
 $("arg-file").value="";$("arg-text").value="";delete S.drafts[id];countChars();await load()});
 $("peek").addEventListener("click",()=>{const id=routeId();if(id){S.peek[id]=true;update()}});
 const dlgNew=$("dlg-new");
-$("open-new").addEventListener("click",()=>{if(!S.sb){toast("Finish the setup first: add your Supabase details to this file.");return}if(!needUser())return;$("new-err").textContent="";dlgNew.showModal()});
+$("open-new").addEventListener("click",()=>{if(!S.sb){toast("Finish the setup first: add your Supabase details to this file.");return}if(!needUser())return;
+if(amGuest()){toast("Guests can't start debates. Create an account to start one.");return}
+const p=S.profiles.get(S.user.id)||{},t=p.tokens||0;$("new-cost").textContent="Starting a debate costs 10 tokens. You have "+t+".";
+$("new-err").textContent=t<10?"You need 10 tokens. Your next 50 arrive in "+nextIn(p)+".":"";dlgNew.showModal()});
 $("new-cancel").addEventListener("click",()=>dlgNew.close());
 $("form-new").addEventListener("submit",async e=>{e.preventDefault();
 const title=$("new-title").value.trim(),a=$("new-a").value.trim(),b=$("new-b").value.trim(),err=$("new-err");
@@ -467,7 +525,7 @@ if(error){err.textContent="The debate could not be posted: "+error.message;retur
 $("form-new").reset();dlgNew.close();await load();location.hash="d-"+data.id});
 /* ---------- accounts ---------- */
 const dlgAuth=$("dlg-auth");let authMode="in";
-function openAuth(mode){if(!S.sb){toast("Finish the setup first: add your Supabase details to this file.");return}setAuthMode(mode);$("auth-err").textContent="";if(!dlgAuth.open)dlgAuth.showModal()}
+function openAuth(mode){if(!S.sb){toast("Finish the setup first: add your Supabase details to this file.");return}setAuthMode(mode);$("auth-err").textContent="";$("auth-guest").hidden=$("auth-guest-note").hidden=!!S.user;if(!dlgAuth.open)dlgAuth.showModal()}
 function setAuthMode(mode){authMode=mode;const up=mode==="up";
 $("tab-in").setAttribute("aria-selected",String(!up));$("tab-up").setAttribute("aria-selected",String(up));
 $("f-username").hidden=!up;$("pw-hint").hidden=!up;$("auth-username").required=up;
@@ -477,9 +535,18 @@ $("tab-in").addEventListener("click",()=>setAuthMode("in"));
 $("tab-up").addEventListener("click",()=>setAuthMode("up"));
 $("btn-signin").addEventListener("click",()=>openAuth("in"));
 $("auth-cancel").addEventListener("click",()=>dlgAuth.close());
+$("auth-guest").addEventListener("click",async()=>{const err=$("auth-err");err.textContent="";
+try{const {error}=await S.sb.auth.signInAnonymously();if(error){err.textContent="Guest mode is not available: "+error.message;return}}catch(x){err.textContent="Could not reach the server. Check your connection and try again.";return}
+dlgAuth.close();toast("You are in as a guest. You can vote and argue.")});
 const dlgMe=$("dlg-me");
-$("btn-me").addEventListener("click",()=>{$("me-err").textContent="";$("me-av").replaceChildren(avatar(S.user.id,true));dlgMe.showModal()});
-$("me-close").addEventListener("click",()=>dlgMe.close());
+$("btn-me").addEventListener("click",()=>{const p=S.profiles.get(S.user.id)||{},g=amGuest();$("me-err").textContent="";$("me-av").replaceChildren(avatar(S.user.id,true));
+$("me-tok").textContent=(p.tokens||0)+" tokens · next 50 in "+nextIn(p);$("me-tok").hidden=g;$("me-guest").hidden=!g;$("me-picf").hidden=g;$("me-biof").hidden=g;
+$("me-page").hidden=g;$("me-page").href="#u-"+S.user.id;$("me-bio").value=p.bio||"";$("me-close").textContent=g?"Done":"Save";dlgMe.showModal()});
+$("me-page").addEventListener("click",()=>dlgMe.close());
+$("me-close").addEventListener("click",async()=>{const p=(S.user&&S.profiles.get(S.user.id))||{},b=$("me-bio").value.trim().slice(0,200);
+if(S.user&&!amGuest()&&b!==(p.bio||"")){const r=await S.sb.from("profiles").update({bio:b||null}).eq("id",S.user.id);
+if(r.error){$("me-err").textContent="Your bio could not be saved: "+r.error.message;return}await load()}
+dlgMe.close()});
 $("btn-signout").addEventListener("click",async()=>{dlgMe.close();await S.sb.auth.signOut();S.chats=[];toast("You are signed out.")});
 $("me-file").addEventListener("change",async()=>{const f=$("me-file").files[0],err=$("me-err");if(!f||!S.user)return;err.textContent="Uploading…";
 try{const bmp=await createImageBitmap(f),s=Math.min(bmp.width,bmp.height),c=document.createElement("canvas");c.width=c.height=256;
@@ -520,7 +587,7 @@ if(!window.supabase){status("The Supabase library did not load. Check your conne
 S.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 S.sb.auth.onAuthStateChange((_event,session)=>{
 const u=session?session.user:null,changed=(u&&u.id)!==(S.user&&S.user.id);
-S.user=u;if(changed)setTimeout(()=>{load();trackMe()},0);update()});
+S.user=u;if(changed)claimAt=0;if(changed)setTimeout(()=>{load();trackMe()},0);update()});
 load();
 setInterval(()=>{if(!document.hidden&&!dlgNew.open&&!dlgAuth.open&&!dlgMe.open)load()},15000);
 setInterval(()=>{if(!document.hidden&&chatId())loadMsgs()},4000);
