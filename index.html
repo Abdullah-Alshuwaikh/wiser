@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wiser debates</title>
 <meta name="description" content="Wiser: talk, debate and share what you think.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.5 1.2 4 13.6h5.9L8.2 22.8 20 9.4h-6.2z' fill='%23ffcf14' stroke='%23a85f00' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.2 2 5 13.4h5.4L8.8 22 19 10.2h-5.6z' fill='none' stroke='%23ff9d00' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M14.2 2 5 13.4h5.4L8.8 22 19 10.2h-5.6z' fill='none' stroke='%23fff4b8' stroke-width='.9' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -17,7 +17,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gynsYCx1C3rJqyvYgTR9gg_HlZ6SxVz
 </script>
 <style>
 /* Layout idea: one narrow ballot-paper column; side A always pulls left, side B always pulls right. */
-:root{color-scheme:light;--paper:#ddd6c7;--card:#ece7db;--ink:#1d1b16;--mute:#5e584b;--line:#bfb7a3;--a:#0a7558;--a-soft:#c3dccb;--b:#bf2a3f;--b-soft:#eccac5;--u:#9c9584;--gold:#d99a00;--gold-soft:#f3e1a4;--btn:#1d1b16;--on-btn:#ffd21a;
+:root{color-scheme:dark;--paper:#45413a;--card:#544f47;--ink:#faf6ec;--mute:#cbc3b3;--line:#6f685c;--a:#63e0b6;--a-soft:#2f5b4d;--b:#ffa0aa;--b-soft:#6c3f42;--u:#8f8879;--gold:#ffd21a;--gold-soft:#62542a;--btn:#ff9a3c;--on-btn:#1f1408;
 --display:"Readex Pro","Segoe UI",Tahoma,sans-serif;--body:"Readex Pro","Segoe UI",Tahoma,sans-serif}
 :root[data-theme="light"]{color-scheme:light;--paper:#fafaf7;--card:#ffffff;--ink:#17181c;--mute:#5f636b;--line:#e3e3de;--a:#087a5c;--a-soft:#e2f4ee;--b:#c92a41;--b-soft:#fce6e9;--u:#b9bac0;--gold:#e5a100;--gold-soft:#fff3cf;--btn:#17181c;--on-btn:#ffffff}
 :root[data-theme="dark"]{color-scheme:dark;--paper:#0d1014;--card:#171b22;--ink:#f1f3f5;--mute:#9aa3ad;--line:#2a313b;--a:#3fd0a6;--a-soft:#0f3a31;--b:#ff8394;--b-soft:#45202a;--u:#566070;--gold:#f5c451;--gold-soft:#3b3013;--btn:#f5c451;--on-btn:#191400}
@@ -289,13 +289,64 @@ dialog{max-height:92vh;overflow:auto}
 .orn svg{display:block;width:100%;height:100%}
 .orns .boost{display:inline-flex;align-items:center;gap:6px;padding:5px 10px}
 .orns .orn{width:24px;height:24px;margin:0}
+/* tenth pass: charcoal regular look, neon bolt logo, shop with badges, moving badges, name colours and avatar frames */
+.mark svg{width:32px;height:32px;overflow:visible}
+.tok{cursor:pointer}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;display:grid;gap:8px;justify-items:center;text-align:center;min-width:0}
+.item.on{border-color:var(--btn);box-shadow:0 0 0 1px var(--btn)}
+.item .prev{height:46px;display:grid;place-items:center;max-width:100%}
+.item .prev b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iname{font-size:12px;font-weight:600;color:var(--mute)}
+.item .btn{padding:5px 10px;font-size:12px}
+.orn.big{width:38px;height:38px;margin:0}
+.av.mid{width:38px;height:38px;font-size:16px}
+#buy-prev{display:grid;place-items:center;height:64px}
+#buy-q{font-weight:600;margin:0}
+@keyframes o-spin{to{transform:rotate(360deg)}}
+@keyframes o-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.22)}30%{transform:scale(1)}45%{transform:scale(1.14)}}
+@keyframes o-flick{0%,100%{transform:scale(1,1)}30%{transform:scale(.9,1.12)}60%{transform:scale(1.07,.92)}}
+@keyframes o-flash{0%,55%,100%{opacity:1}60%,70%{opacity:.15}65%{opacity:1}}
+@keyframes o-ping{from{transform:scale(.3);opacity:1}to{transform:scale(1);opacity:0}}
+@keyframes o-blink{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(.1)}}
+@keyframes o-flip{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes o-hue{to{filter:hue-rotate(360deg)}}
+.orn .o-spin{transform-origin:12px 12px;animation:o-spin 5s linear infinite}
+.orn.o-beat{animation:o-beat 1.3s ease-in-out infinite}
+.orn .o-flick{transform-origin:12px 20px;animation:o-flick .7s ease-in-out infinite}
+.orn .o-flash{animation:o-flash 1.6s linear infinite}
+.orn .o-ping{transform-origin:12px 12px;animation:o-ping 1.4s ease-out infinite}
+.orn .o-blink{transform-origin:12px 10.5px;animation:o-blink 3s linear infinite}
+.orn .o-flip{transform-origin:12px 12px;animation:o-flip 2.4s ease-in-out infinite}
+.orn.o-hue{animation:o-hue 3s linear infinite}
+.ns{font-weight:700}
+.n101{color:#12a674!important}.n102{color:#e5484d!important}.n103{color:#3b9eff!important}.n104{color:#e0a100!important}.n105{color:#e667a8!important}.n106{color:#f27a1a!important}
+.n107,.n108,.n109,.n110,.n111{-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.n107{background-image:linear-gradient(90deg,#ff9a00,#ff3d77)}
+.n108{background-image:linear-gradient(90deg,#19c3a6,#2b7bff)}
+.n109{background-image:linear-gradient(90deg,#ffd21a,#ff3d2e)}
+@keyframes n-flow{to{background-position:200% 0}}
+.n110{background-image:linear-gradient(90deg,#ff4d4d,#ffb300,#2bd97c,#2b9bff,#ff4d4d);background-size:200% 100%;animation:n-flow 4s linear infinite}
+.n111{background-image:linear-gradient(90deg,#c98a00,#fff0a8,#c98a00);background-size:200% 100%;animation:n-flow 2.5s linear infinite}
+@keyframes n-glow{0%,100%{text-shadow:0 0 2px #2bd9ff}50%{text-shadow:0 0 10px #2bd9ff,0 0 3px #2bd9ff}}
+.n112{color:#2bd9ff!important;animation:n-glow 1.8s ease-in-out infinite}
+.av.f201{box-shadow:0 0 0 2px var(--card),0 0 0 4px #e0a100}
+.av.f202{box-shadow:0 0 0 2px var(--card),0 0 0 4px #12a674}
+.av.f203{box-shadow:0 0 0 2px var(--card),0 0 0 4px #e5484d}
+.av.f204{box-shadow:0 0 0 2px #2b9bff,0 0 8px 3px #2b9bff}
+@keyframes f-rain{0%,100%{box-shadow:0 0 0 2px var(--card),0 0 0 4px #ff4d4d}25%{box-shadow:0 0 0 2px var(--card),0 0 0 4px #ffb300}50%{box-shadow:0 0 0 2px var(--card),0 0 0 4px #2bd97c}75%{box-shadow:0 0 0 2px var(--card),0 0 0 4px #2b9bff}}
+.av.f205{animation:f-rain 3s linear infinite}
+@keyframes f-pulse{0%,100%{box-shadow:0 0 0 2px #ffd21a,0 0 0 0 #ffd21a}50%{box-shadow:0 0 0 2px #ffd21a,0 0 10px 4px #ffd21a}}
+.av.f206{animation:f-pulse 1.4s ease-in-out infinite}
+@keyframes f-fire{0%,100%{box-shadow:0 0 0 2px #ff7a1a,0 0 6px 2px #ff3d2e}50%{box-shadow:0 0 0 2px #ffd21a,0 0 10px 4px #ff7a1a}}
+.av.f207{animation:f-fire .9s ease-in-out infinite}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="head">
 <header class="top">
-<a class="mark" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset=".5" stop-color="#ffcf14"/><stop offset="1" stop-color="#ff8f00"/></linearGradient></defs><path d="M14.5 1.2 4 13.6h5.9L8.2 22.8 20 9.4h-6.2z" fill="url(#lg)" stroke="#a85f00" stroke-width=".9" stroke-linejoin="round"/><path d="M12.6 4.6 7 11.6" fill="none" stroke="#fffbe0" stroke-width="1.1" stroke-linecap="round"/><path d="M19.6 3.4l1.6-1.4M21 6.4h2M2.2 18.2H4M3.4 21.4l1.4-1.2" fill="none" stroke="#ffb300" stroke-width="1.2" stroke-linecap="round"/></svg>Wiser</a>
+<a class="mark" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><filter id="lg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path d="M14.2 2 5 13.4h5.4L8.8 22 19 10.2h-5.6z" fill="none" stroke="#ff9d00" stroke-width="3.4" stroke-linejoin="round" filter="url(#lg)" opacity=".75"/><path d="M14.2 2 5 13.4h5.4L8.8 22 19 10.2h-5.6z" fill="none" stroke="#ff9d00" stroke-width="2.6" stroke-linejoin="round"/><path d="M14.2 2 5 13.4h5.4L8.8 22 19 10.2h-5.6z" fill="none" stroke="#fff4b8" stroke-width=".9" stroke-linejoin="round"/></svg>Wiser</a>
 <div class="tools">
 <button class="online" id="online" type="button" hidden disabled></button>
 <span class="tok" id="tok" hidden></span>
@@ -309,7 +360,7 @@ dialog{max-height:92vh;overflow:auto}
 </div>
 </header>
 <div class="find"><input id="gq" type="search" placeholder="Search people, posts and debates" data-tp="Search people, posts and debates" aria-label="Search people, posts and debates" data-ta="Search people, posts and debates" dir="auto"></div>
-<nav class="nav" aria-label="Sections" data-ta="Sections"><a href="#" id="nav-page" data-t="My page">My page</a><a href="#" id="nav-general" data-t="General">General</a><a href="#posts" id="nav-posts" data-t="Posts">Posts</a><a href="#debates" id="nav-debates" data-t="Debates">Debates</a></nav>
+<nav class="nav" aria-label="Sections" data-ta="Sections"><a href="#" id="nav-page" data-t="My page">My page</a><a href="#" id="nav-general" data-t="General">General</a><a href="#posts" id="nav-posts" data-t="Posts">Posts</a><a href="#debates" id="nav-debates" data-t="Debates">Debates</a><a href="#shop" id="nav-shop" data-t="Shop">Shop</a></nav>
 </div>
 <p class="note" id="status" role="status" data-t="Loading debates…">Loading debates…</p>
 <main id="view-home">
@@ -329,6 +380,11 @@ dialog{max-height:92vh;overflow:auto}
 </section>
 <div class="find"><select id="pf" aria-label="Filter posts" data-ta="Filter posts"><option value="all" data-t="All posts">All posts</option><option value="following" data-t="People I follow">People I follow</option></select></div>
 <div class="list" id="post-list"></div>
+</main>
+<main id="view-shop" hidden>
+<div class="dh" style="margin-top:18px"><h1 data-t="Shop">Shop</h1></div>
+<p class="meta" id="shop-tok"></p>
+<div id="shop-list"></div>
 </main>
 <main id="view-chats" hidden>
 <a class="back" href="#debates" data-t="← All debates">← All debates</a>
@@ -402,7 +458,7 @@ dialog{max-height:92vh;overflow:auto}
 <div class="f" id="me-biof"><label for="me-bio" data-t="Bio">Bio</label><textarea id="me-bio" maxlength="200" dir="auto" placeholder="A few words about you (optional)" data-tp="A few words about you (optional)"></textarea></div>
 <div class="f" id="me-namef"><label for="me-newname" data-t="Change your name">Change your name</label><input id="me-newname" maxlength="20" dir="auto" autocomplete="off"><button class="btn ghost sm" type="button" id="me-rename" data-t="Change name · 25 tokens">Change name · 25 tokens</button></div>
 <div class="f" id="me-coverf"><label for="me-cover" data-t="Header picture">Header picture</label><input id="me-cover" type="file" accept="image/*"></div>
-<div class="f" id="me-ornf"><label data-t="Ornaments">Ornaments</label><div class="orns" id="me-orns"></div><small data-t="Shown beside your name. A new one replaces the old one.">Shown beside your name. A new one replaces the old one.</small></div>
+<div class="f" id="me-ornf"><button class="btn ghost sm" type="button" id="me-shop" data-t="Open the shop">Open the shop</button></div>
 <div class="err" id="me-err" role="status"></div>
 <div class="row"><button class="btn ghost" type="button" id="btn-signout" data-t="Sign out">Sign out</button><button class="btn" type="button" id="me-close" data-t="Save">Save</button></div>
 </dialog>
@@ -422,6 +478,13 @@ dialog{max-height:92vh;overflow:auto}
 <div class="setrow"><span data-t="Language">Language</span><div class="sw" role="group" aria-label="Language" data-ta="Language"><button type="button" data-lang-set="en" data-keep>English</button><button type="button" data-lang-set="ar" data-keep>العربية</button></div></div>
 <div class="setacts"><button class="btn ghost sm" id="btn-top" type="button">🏆 <span data-t="Most boosted">Most boosted</span></button><button class="btn ghost sm" id="btn-about" type="button" data-t="About Wiser">About Wiser</button></div>
 <div class="row"><span></span><button class="btn" type="button" id="set-close" data-t="Close">Close</button></div>
+</dialog>
+<dialog id="dlg-buy" aria-labelledby="buy-h">
+<h2 id="buy-h" data-t="Confirm purchase">Confirm purchase</h2>
+<div id="buy-prev"></div>
+<p id="buy-q" dir="auto"></p>
+<p class="meta" id="buy-err" role="status"></p>
+<div class="row"><button class="btn ghost" type="button" id="buy-cancel" data-t="Cancel">Cancel</button><button class="btn" type="button" id="buy-ok" data-t="Buy">Buy</button></div>
 </dialog>
 <dialog id="dlg-notif" aria-labelledby="nt-h">
 <h2 id="nt-h" data-t="Notifications">Notifications</h2>
@@ -454,10 +517,10 @@ dialog{max-height:92vh;overflow:auto}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const S={sb:null,user:null,debates:new Map(),args:[],votes:[],profiles:new Map(),chats:[],follows:[],posts:[],replies:[],boosts:[],reports:[],replyTo:null,utab:"posts",open:new Set(),pf:"all",online:0,onlineIds:[],ch:null,q:"",gq:"",sort:"hot",loaded:false,peek:{},drafts:{},route:null};
+const S={sb:null,user:null,debates:new Map(),args:[],votes:[],profiles:new Map(),chats:[],follows:[],posts:[],replies:[],boosts:[],reports:[],owned:new Set(),shopKey:"",replyTo:null,utab:"posts",open:new Set(),pf:"all",online:0,onlineIds:[],ch:null,q:"",gq:"",sort:"hot",loaded:false,peek:{},drafts:{},route:null};
 const OK=new Set(["a","b","u"]);
 const AR=window.WISER_AR||{};
-Object.assign(AR,{"Reply":"رد","Write a reply":"اكتب ردًا","Your reply could not be sent: {0}":"تعذّر إرسال ردك: {0}","Delete this reply?":"هل تريد حذف هذا الرد؟","Regular":"عادي","Took part":"شاركت فيها","Boost":"دعم","Notifications":"الإشعارات","Most boosted":"الأكثر دعمًا","Most boosted this week":"الأكثر دعمًا هذا الأسبوع","Report":"إبلاغ","Share":"مشاركة","Pin for a day · 20 tokens":"تثبيت ليوم · 20 رمزًا","Pinned":"مثبّت","You need 20 tokens to pin a debate.":"تحتاج إلى 20 رمزًا لتثبيت حوار.","Pinned to the top for a day.":"تم التثبيت في الأعلى ليوم واحد.","Link copied.":"تم نسخ الرابط.","Report this to the owner of Wiser?":"هل تريد إبلاغ مالك Wiser عن هذا؟","Reported. Thank you.":"تم الإبلاغ. شكرًا لك.","Block":"حظر","Unblock":"إلغاء الحظر","Blocked":"محظور","Nothing new yet.":"لا جديد بعد.","{0} replied to your argument":"ردّ {0} على حجتك","{0} argued in your debate":"شارك {0} بحجة في حوارك","{0} replied to your post":"ردّ {0} على منشورك","{0} boosted your debate":"دعم {0} حوارك","{0} boosted your post":"دعم {0} منشورك","{0} boosted your argument":"دعم {0} حجتك","{0} followed you":"تابعك {0}","{0} sent a report":"أرسل {0} بلاغًا","Talk, debate and share what you think.":"تحدّث وحاور وشارك رأيك.","Settings":"الإعدادات","Header picture":"صورة الغلاف","Ornaments":"الزينة","Shown beside your name. A new one replaces the old one.":"تظهر بجانب اسمك. الجديدة تستبدل القديمة.","You need {0} tokens for this.":"تحتاج إلى {0} رمزًا لهذا.","Ornament added.":"تمت إضافة الزينة."});
+Object.assign(AR,{"Reply":"رد","Write a reply":"اكتب ردًا","Your reply could not be sent: {0}":"تعذّر إرسال ردك: {0}","Delete this reply?":"هل تريد حذف هذا الرد؟","Regular":"عادي","Took part":"شاركت فيها","Boost":"دعم","Notifications":"الإشعارات","Most boosted":"الأكثر دعمًا","Most boosted this week":"الأكثر دعمًا هذا الأسبوع","Report":"إبلاغ","Share":"مشاركة","Pin for a day · 20 tokens":"تثبيت ليوم · 20 رمزًا","Pinned":"مثبّت","You need 20 tokens to pin a debate.":"تحتاج إلى 20 رمزًا لتثبيت حوار.","Pinned to the top for a day.":"تم التثبيت في الأعلى ليوم واحد.","Link copied.":"تم نسخ الرابط.","Report this to the owner of Wiser?":"هل تريد إبلاغ مالك Wiser عن هذا؟","Reported. Thank you.":"تم الإبلاغ. شكرًا لك.","Block":"حظر","Unblock":"إلغاء الحظر","Blocked":"محظور","Nothing new yet.":"لا جديد بعد.","{0} replied to your argument":"ردّ {0} على حجتك","{0} argued in your debate":"شارك {0} بحجة في حوارك","{0} replied to your post":"ردّ {0} على منشورك","{0} boosted your debate":"دعم {0} حوارك","{0} boosted your post":"دعم {0} منشورك","{0} boosted your argument":"دعم {0} حجتك","{0} followed you":"تابعك {0}","{0} sent a report":"أرسل {0} بلاغًا","Talk, debate and share what you think.":"تحدّث وحاور وشارك رأيك.","Settings":"الإعدادات","Header picture":"صورة الغلاف","Ornaments":"الزينة","Shown beside your name. A new one replaces the old one.":"تظهر بجانب اسمك. الجديدة تستبدل القديمة.","You need {0} tokens for this.":"تحتاج إلى {0} رمزًا لهذا.","Ornament added.":"تمت إضافة الزينة.","Shop":"المتجر","Open the shop":"افتح المتجر","Confirm purchase":"تأكيد الشراء","Buy":"شراء","Use":"استخدام","In use ✓":"مستخدم ✓","Buy {0} for {1} tokens?":"هل تريد شراء {0} مقابل {1} رمزًا؟","You have {0} tokens.":"لديك {0} رمزًا.","{0} is yours now.":"{0} أصبح لك الآن.","Guests can't buy things. Create an account first.":"الزوار لا يمكنهم الشراء. أنشئ حسابًا أولًا.","What you buy stays yours. Switch between your things any time for free.":"ما تشتريه يبقى لك. بدّل بين أغراضك في أي وقت مجانًا.","Sign in to buy things. What you buy stays yours.":"سجّل الدخول للشراء. ما تشتريه يبقى لك.","Classic badges":"شارات كلاسيكية","Talk and ideas":"حوار وأفكار","Adventure":"مغامرة","Gaming and sport":"ألعاب ورياضة","Moving badges":"شارات متحركة","Name colours":"ألوان الاسم","Avatar frames":"إطارات الصورة","Spark":"شرارة","Flame":"لهب","Moon":"قمر","Heart":"قلب","Bolt":"برق","Star":"نجمة","Diamond":"ألماسة","Crown":"تاج","Owl":"بومة","Scales":"ميزان","Mic":"ميكروفون","Bubble":"فقاعة","Target":"هدف","Planet":"كوكب","Coffee":"قهوة","Eye":"عين","Katana":"كاتانا","Throwing star":"نجمة النينجا","Pirate skull":"جمجمة القراصنة","Compass":"بوصلة","Spirit flame":"شعلة الروح","Anchor":"مرساة","Controller":"يد تحكم","Crosshair":"مؤشر تصويب","Potion":"جرعة","Pixel heart":"قلب بكسل","Sword":"سيف","Dice":"نرد","Trophy":"كأس","Football":"كرة قدم","Spinning star":"نجمة دوّارة","Beating heart":"قلب نابض","Live flame":"لهب حي","Flashing bolt":"برق وامض","Orbit":"مدار","Pulse":"نبض","Blinking owl":"بومة ترمش","Turning diamond":"ألماسة دوّارة","Rainbow crown":"تاج قوس قزح","Emerald":"زمردي","Ruby":"ياقوتي","Sky":"سماوي","Gold":"ذهبي","Rose":"وردي","Orange":"برتقالي","Sunset":"غروب","Ocean":"محيط","Fire":"نار","Rainbow":"قوس قزح","Gold shimmer":"بريق ذهبي","Neon":"نيون","Gold ring":"حلقة ذهبية","Emerald ring":"حلقة زمردية","Ruby ring":"حلقة ياقوتية","Blue glow":"توهج أزرق","Rainbow ring":"حلقة قوس قزح","Electric pulse":"نبض كهربائي","Fire ring":"حلقة نار"});
 const ARN={argument:"الحجج",voter:"المصوّتون",changed:"غيّروا رأيهم",follower:"المتابِعون",visitor:"زوّار",participant:"المشاركون"};
 const store={get(k){try{return localStorage.getItem(k)}catch(x){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(x){}}};
 let LANG="en";
@@ -497,13 +560,56 @@ const ORN={1:"<circle cx='12' cy='12' r='11' fill='#0e8f75'/><path d='M12 4.5l2 
 5:"<path d='M12 1.5l9.1 5.2v10.6L12 22.5l-9.1-5.2V6.7z' fill='#1d1b16' stroke='#ffd21a'/><path d='M13.5 5l-6 8.2h3.8l-.9 5.8 6.2-8.4h-3.9z' fill='#ffd21a'/>",
 6:"<path d='M12 1.5l9 3.2v6.5c0 5.3-3.7 9.3-9 11.3-5.3-2-9-6-9-11.3V4.7z' fill='#1f7ae0'/><path d='M12 6l1.8 3.8 4.1.5-3 2.9.8 4.1-3.7-2-3.7 2 .8-4.1-3-2.9 4.1-.5z' fill='#fff'/>",
 7:"<path d='M6.5 3h11L22 9 12 21.5 2 9z' fill='#19b8d8'/><path d='M2 9h20L12 21.5z' fill='#0e8fb0'/><path d='M8.5 9 12 3l3.5 6L12 21.5z' fill='#7fe6f7'/>",
-8:"<path d='M2.5 7.5l5 4.5L12 4l4.5 8 5-4.5L19.5 19h-15z' fill='#ffc928'/><path d='M4.5 19h15v2.5h-15z' fill='#e09a00'/><circle cx='12' cy='15' r='1.8' fill='#e2472b'/><circle cx='7.5' cy='15.5' r='1.1' fill='#fff'/><circle cx='16.5' cy='15.5' r='1.1' fill='#fff'/>"};
-function ornSvg(n){if(!ORN[n])return null;const e=h("span",{class:"orn"});e.innerHTML="<svg viewBox='0 0 24 24' aria-hidden='true'>"+ORN[n]+"</svg>";return e}
+8:"<path d='M2.5 7.5l5 4.5L12 4l4.5 8 5-4.5L19.5 19h-15z' fill='#ffc928'/><path d='M4.5 19h15v2.5h-15z' fill='#e09a00'/><circle cx='12' cy='15' r='1.8' fill='#e2472b'/><circle cx='7.5' cy='15.5' r='1.1' fill='#fff'/><circle cx='16.5' cy='15.5' r='1.1' fill='#fff'/>",
+9:"<path d='M4 4.5l5 2.5-4.5 3zM20 4.5l-5 2.5 4.5 3z' fill='#6e4520'/><circle cx='12' cy='12.5' r='9.5' fill='#8a5a2b'/><path d='M12 13.5l1.7 2.8h-3.4z' fill='#ffc928'/><circle cx='8.5' cy='10.5' r='3.4' fill='#fff'/><circle cx='15.5' cy='10.5' r='3.4' fill='#fff'/><circle cx='8.5' cy='10.5' r='1.5' fill='#1d1b16'/><circle cx='15.5' cy='10.5' r='1.5' fill='#1d1b16'/>",
+10:"<circle cx='12' cy='12' r='11' fill='#2a6f97'/><path d='M12 5v13M7.5 18.5h9M6 8h12' fill='none' stroke='#fff' stroke-width='1.6' stroke-linecap='round'/><path d='M3.5 13l2.5-5 2.5 5a2.5 2 0 0 1-5 0zM15.5 13l2.5-5 2.5 5a2.5 2 0 0 1-5 0z' fill='#fff'/>",
+11:"<circle cx='12' cy='12' r='11' fill='#d9480f'/><rect x='9.5' y='4.5' width='5' height='9' rx='2.5' fill='#fff'/><path d='M7 11.5a5 5 0 0 0 10 0M12 16.5v3M9.5 19.5h5' fill='none' stroke='#fff' stroke-width='1.5' stroke-linecap='round'/>",
+12:"<path d='M3 5.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6l-5 4.5v-4.5H6a3 3 0 0 1-3-3z' fill='#12b886'/><circle cx='8' cy='9.5' r='1.4' fill='#fff'/><circle cx='12' cy='9.5' r='1.4' fill='#fff'/><circle cx='16' cy='9.5' r='1.4' fill='#fff'/>",
+13:"<circle cx='12' cy='12' r='11' fill='#e03131'/><circle cx='12' cy='12' r='7.5' fill='#fff'/><circle cx='12' cy='12' r='4.5' fill='#e03131'/><circle cx='12' cy='12' r='1.8' fill='#fff'/>",
+14:"<circle cx='12' cy='12' r='7' fill='#f08c00'/><path d='M7 9.5c3-1 7-1 10 0' fill='none' stroke='#ffc078' stroke-width='1.4' stroke-linecap='round'/><ellipse cx='12' cy='12' rx='11' ry='3.4' fill='none' stroke='#ffd86b' stroke-width='1.6' transform='rotate(-20 12 12)'/>",
+15:"<circle cx='12' cy='12' r='11' fill='#5c3d2e'/><path d='M6.5 10.5h9v3.5a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4z' fill='#fff'/><path d='M15.5 11.5h1.3a1.9 1.9 0 0 1 0 3.8h-1.3M9 8.5c-.8-1 .8-1.6 0-2.8M12.5 8.5c-.8-1 .8-1.6 0-2.8' fill='none' stroke='#fff' stroke-width='1.2' stroke-linecap='round'/>",
+16:"<path d='M1.5 12C4.5 7 8 5 12 5s7.5 2 10.5 7c-3 5-6.5 7-10.5 7S4.5 17 1.5 12z' fill='#1d1b16' stroke='#ffd21a'/><circle cx='12' cy='12' r='4' fill='#19b8d8'/><circle cx='12' cy='12' r='1.8' fill='#1d1b16'/><circle cx='13.3' cy='10.7' r='.8' fill='#fff'/>",
+17:"<circle cx='12' cy='12' r='10.5' fill='#1d1b16' stroke='#e5484d'/><path d='M8.5 14.2L18.8 4.8l.4 2.6L10 15.7z' fill='#e9eef2'/><path d='M7 13.2l3.8 3.8' fill='none' stroke='#ffd21a' stroke-width='1.8' stroke-linecap='round'/><path d='M5 19l2.9-2.9' fill='none' stroke='#e5484d' stroke-width='2.4' stroke-linecap='round'/>",
+18:"<path d='M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2z' fill='#6b7780' stroke='#1d1b16' stroke-width='.8' stroke-linejoin='round'/><circle cx='12' cy='12' r='2.2' fill='#1d1b16'/><circle cx='12' cy='12' r='.9' fill='#e9eef2'/>",
+19:"<circle cx='12' cy='12' r='11' fill='#1d1b16'/><path d='M5 6.5l14 12.5M19 6.5L5 19' fill='none' stroke='#e9eef2' stroke-width='2.4' stroke-linecap='round'/><path d='M12 4.5a5.5 5.5 0 0 0-5.5 5.5c0 2 1 3.3 2.3 4.1V16.5h6.4v-2.4c1.3-.8 2.3-2.1 2.3-4.1A5.5 5.5 0 0 0 12 4.5z' fill='#fff'/><circle cx='9.8' cy='10' r='1.5' fill='#1d1b16'/><circle cx='14.2' cy='10' r='1.5' fill='#1d1b16'/><path d='M12 11.8l.9 1.6h-1.8z' fill='#1d1b16'/><path d='M10.8 14.8v1.7M13.2 14.8v1.7' stroke='#1d1b16' stroke-width='.8'/>",
+20:"<circle cx='12' cy='12' r='11' fill='#0e5a73'/><circle cx='12' cy='12' r='8.5' fill='#f4efe1'/><path d='M12 5l2.2 7h-4.4z' fill='#e5484d'/><path d='M12 19l2.2-7h-4.4z' fill='#34424d'/><circle cx='12' cy='12' r='1.2' fill='#1d1b16'/>",
+21:"<path d='M12 2c1.2 4 6.5 6 6.5 11.5a6.5 6.5 0 0 1-13 0c0-2.4 1.1-4 2.4-5.3.3 1.8 1.3 2.8 2.4 3-.4-3.6.4-6.6 1.7-9.2z' fill='#19b8d8'/><path d='M12 12c.9 1.8 2.8 2.6 2.8 4.8a2.8 2.8 0 0 1-5.6 0c0-2 1.9-3 2.8-4.8z' fill='#dffaff'/>",
+22:"<circle cx='12' cy='12' r='11' fill='#12355b'/><circle cx='12' cy='6.5' r='1.8' fill='none' stroke='#fff' stroke-width='1.5'/><path d='M12 8.5v10M8.5 11.5h7M5.5 13.5c.5 3 3 5 6.5 5s6-2 6.5-5' fill='none' stroke='#fff' stroke-width='1.6' stroke-linecap='round'/>",
+23:"<path d='M7 6.5h10a5 5 0 0 1 4.9 4l.9 5a2.6 2.6 0 0 1-4.6 2l-1.7-2.2H7.5L5.8 17.5a2.6 2.6 0 0 1-4.6-2l.9-5A5 5 0 0 1 7 6.5z' fill='#34424d' stroke='#9aa7b1' stroke-width='.7'/><path d='M7.5 9.3v3.4M5.8 11h3.4' fill='none' stroke='#fff' stroke-width='1.3' stroke-linecap='round'/><circle cx='15.3' cy='12' r='1.1' fill='#e5484d'/><circle cx='17.6' cy='10' r='1.1' fill='#2bd97c'/>",
+24:"<circle cx='12' cy='12' r='8' fill='none' stroke='#e5484d' stroke-width='1.8'/><path d='M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6' fill='none' stroke='#e5484d' stroke-width='1.8' stroke-linecap='round'/><circle cx='12' cy='12' r='1.6' fill='#e5484d'/>",
+25:"<path d='M9.5 2.5h5v1.8h-1v4l5 8.5a3 3 0 0 1-2.6 4.5H8.1a3 3 0 0 1-2.6-4.5l5-8.5v-4h-1z' fill='#e9eef2' stroke='#5b6770' stroke-width='.8' stroke-linejoin='round'/><path d='M7.7 14.5l-1.3 2.3a2.2 2.2 0 0 0 1.9 3.3h7.4a2.2 2.2 0 0 0 1.9-3.3l-1.3-2.3z' fill='#2bd97c'/><circle cx='10.5' cy='17.5' r='.8' fill='#fff'/><circle cx='13.5' cy='16.5' r='.6' fill='#fff'/>",
+26:"<path d='M4.5 3h6v3h3V3h6v3h3v6h-3v3h-3v3h-3v3h-3v-3H7.5v-3h-3v-3h-3V6h3z' fill='#e5484d'/><path d='M4.5 6h3v3h-3z' fill='#ffb3b8'/>",
+27:"<path d='M12 1.5l2 3.5v10h-4V5z' fill='#e9eef2' stroke='#5b6770' stroke-width='.7' stroke-linejoin='round'/><rect x='6.5' y='15' width='11' height='2.2' rx='1' fill='#ffc928'/><rect x='10.8' y='17.2' width='2.4' height='3.4' fill='#8a5a2b'/><circle cx='12' cy='21.6' r='1.3' fill='#ffc928'/>",
+28:"<rect x='3' y='3' width='18' height='18' rx='4' fill='#fff' stroke='#1d1b16' stroke-width='1.2'/><circle cx='8' cy='8' r='1.6' fill='#1d1b16'/><circle cx='16' cy='8' r='1.6' fill='#1d1b16'/><circle cx='12' cy='12' r='1.6' fill='#e5484d'/><circle cx='8' cy='16' r='1.6' fill='#1d1b16'/><circle cx='16' cy='16' r='1.6' fill='#1d1b16'/>",
+29:"<path d='M7 4.5H4.2V6a3 3 0 0 0 3 3M17 4.5h2.8V6a3 3 0 0 1-3 3' fill='none' stroke='#e09a00' stroke-width='1.5'/><path d='M7 3h10v5a5 5 0 0 1-10 0z' fill='#ffc928'/><rect x='11' y='13' width='2' height='4' fill='#e09a00'/><rect x='7.5' y='17' width='9' height='3.5' rx='1' fill='#8a5a2b'/>",
+30:"<circle cx='12' cy='12' r='10.5' fill='#fff' stroke='#1d1b16'/><path d='M12 8l3.8 2.8-1.45 4.5h-4.7L8.2 10.8z' fill='#1d1b16'/><path d='M12 8V2M15.8 10.8l5.2-1.8M14.35 15.3l3.3 4.5M9.65 15.3l-3.3 4.5M8.2 10.8L3 9' fill='none' stroke='#1d1b16' stroke-width='1.1'/>",
+31:"<circle cx='12' cy='12' r='11' fill='#1d2b53'/><g class='o-spin'><path d='M12 4l2.35 4.9 5.4.7-3.95 3.7 1 5.3L12 16l-4.8 2.6 1-5.3L4.25 9.6l5.4-.7z' fill='#ffd21a'/></g>",
+32:"<path d='M12 21l-8.2-8a5 5 0 0 1 7.1-7.1L12 7l1.1-1.1a5 5 0 0 1 7.1 7.1z' fill='#e5484d'/><path d='M7.5 8.5a2.5 2.5 0 0 1 2.5-1.5' fill='none' stroke='#ffb3b8' stroke-width='1.3' stroke-linecap='round'/>",
+33:"<circle cx='12' cy='12' r='11' fill='#2b1608'/><g class='o-flick'><path d='M12 4.5c.8 3 4.5 4.6 4.5 8.6a4.5 4.5 0 0 1-9 0c0-1.7.8-2.9 1.7-3.8.2 1.3.9 2 1.7 2.2-.3-2.6.2-5 1.1-7z' fill='#ff7a1a'/><path d='M12 12.5c.6 1.2 1.8 1.7 1.8 3.2a1.8 1.8 0 0 1-3.6 0c0-1.3 1.2-2 1.8-3.2z' fill='#ffd21a'/></g>",
+34:"<path d='M12 1.5l9.1 5.2v10.6L12 22.5l-9.1-5.2V6.7z' fill='#1d1b16' stroke='#ffd21a'/><path class='o-flash' d='M13.5 5l-6 8.2h3.8l-.9 5.8 6.2-8.4h-3.9z' fill='#ffd21a'/>",
+35:"<circle cx='12' cy='12' r='9.5' fill='none' stroke='#7f8c99' stroke-width='.7'/><circle cx='12' cy='12' r='5' fill='#19b8d8'/><path d='M8.5 10.5c2-1 5-1 7 0' fill='none' stroke='#7fe6f7' stroke-width='1.2' stroke-linecap='round'/><g class='o-spin'><circle cx='12' cy='2.5' r='2.2' fill='#ffd86b'/></g>",
+36:"<circle class='o-ping' cx='12' cy='12' r='10.5' fill='none' stroke='#e03131' stroke-width='1.6'/><circle cx='12' cy='12' r='4' fill='#e03131'/><circle cx='12' cy='12' r='1.5' fill='#fff'/>",
+37:"<path d='M4 4.5l5 2.5-4.5 3zM20 4.5l-5 2.5 4.5 3z' fill='#6e4520'/><circle cx='12' cy='12.5' r='9.5' fill='#8a5a2b'/><path d='M12 13.5l1.7 2.8h-3.4z' fill='#ffc928'/><g class='o-blink'><circle cx='8.5' cy='10.5' r='3.4' fill='#fff'/><circle cx='15.5' cy='10.5' r='3.4' fill='#fff'/><circle cx='8.5' cy='10.5' r='1.5' fill='#1d1b16'/><circle cx='15.5' cy='10.5' r='1.5' fill='#1d1b16'/></g>",
+38:"<g class='o-flip'><path d='M6.5 3h11L22 9 12 21.5 2 9z' fill='#19b8d8'/><path d='M2 9h20L12 21.5z' fill='#0e8fb0'/><path d='M8.5 9 12 3l3.5 6L12 21.5z' fill='#7fe6f7'/></g>",
+39:"<path d='M2.5 7.5l5 4.5L12 4l4.5 8 5-4.5L19.5 19h-15z' fill='#ffc928'/><path d='M4.5 19h15v2.5h-15z' fill='#e09a00'/><circle cx='12' cy='15' r='1.8' fill='#e2472b'/><circle cx='7.5' cy='15.5' r='1.1' fill='#fff'/><circle cx='16.5' cy='15.5' r='1.1' fill='#fff'/>"};
+const ORNC={32:"o-beat",39:"o-hue"};
+/* the shop: [id, name, price]. Ids under 100 are badges, 101 and up name colours, 201 and up avatar frames. Prices are checked again on the server. */
+const SHOP=[["Classic badges",[[1,"Spark",30],[2,"Flame",30],[3,"Moon",40],[4,"Heart",40],[5,"Bolt",50],[6,"Star",60],[7,"Diamond",80],[8,"Crown",100]]],
+["Talk and ideas",[[9,"Owl",50],[10,"Scales",50],[11,"Mic",50],[12,"Bubble",50],[13,"Target",50],[14,"Planet",50],[15,"Coffee",50],[16,"Eye",50]]],
+["Adventure",[[17,"Katana",50],[18,"Throwing star",50],[19,"Pirate skull",50],[20,"Compass",50],[21,"Spirit flame",50],[22,"Anchor",50]]],
+["Gaming and sport",[[23,"Controller",50],[24,"Crosshair",50],[25,"Potion",50],[26,"Pixel heart",50],[27,"Sword",50],[28,"Dice",50],[29,"Trophy",50],[30,"Football",50]]],
+["Moving badges",[[31,"Spinning star",150],[32,"Beating heart",150],[33,"Live flame",150],[34,"Flashing bolt",150],[35,"Orbit",150],[36,"Pulse",150],[37,"Blinking owl",150],[38,"Turning diamond",150],[39,"Rainbow crown",150]]],
+["Name colours",[[101,"Emerald",40],[102,"Ruby",40],[103,"Sky",40],[104,"Gold",40],[105,"Rose",40],[106,"Orange",40],[107,"Sunset",90],[108,"Ocean",90],[109,"Fire",90],[110,"Rainbow",200],[111,"Gold shimmer",200],[112,"Neon",200]]],
+["Avatar frames",[[201,"Gold ring",60],[202,"Emerald ring",60],[203,"Ruby ring",60],[204,"Blue glow",100],[205,"Rainbow ring",220],[206,"Electric pulse",220],[207,"Fire ring",220]]]];
+const ITEM=new Map();for(const [,l] of SHOP)for(const [i,n,p] of l)ITEM.set(i,{n,p});
+const slotOf=i=>i<100?"ornament":i<200?"name_style":"frame",baseOf=i=>i<100?0:i<200?100:200;
+const nsc=id=>{const n=(S.profiles.get(id)||{}).name_style;return n?"ns n"+n:""};
+function ornSvg(n){if(!ORN[n])return null;const e=h("span",{class:"orn"+(ORNC[n]?" "+ORNC[n]:"")});e.innerHTML="<svg viewBox='0 0 24 24' aria-hidden='true'>"+ORN[n]+"</svg>";return e}
 const ornEl=id=>ornSvg((S.profiles.get(id)||{}).ornament);
-const nameEl=id=>isGuest(id)||!S.profiles.has(id)?h("span",{dir:"auto",text:uname(id)}):h("a",{class:"plain",href:"#u-"+id,dir:"auto",text:uname(id)},ornEl(id));
+const nameEl=id=>isGuest(id)||!S.profiles.has(id)?h("span",{dir:"auto",text:uname(id)}):h("a",{class:"plain "+nsc(id),href:"#u-"+id,dir:"auto",text:uname(id)},ornEl(id));
 function nextIn(p){const ms=new Date(p.last_grant).getTime()+864e5-Date.now();if(!p.last_grant||!(ms>0))return T("a moment");const m=Math.ceil(ms/6e4);return Math.floor(m/60)+"h "+(m%60)+"m"}
 const isAdmin=()=>!!S.user&&(S.profiles.get(S.user.id)||{}).is_admin===true;
-function avatar(id,big){const p=S.profiles.get(id)||{},c="av"+(big?" big":"");
+function avatar(id,big){const p=S.profiles.get(id)||{},c="av"+(big?" big":"")+(p.frame?" f"+p.frame:"");
 if(typeof p.avatar_url==="string"&&p.avatar_url.startsWith("https://")){const i=h("img",{class:c,alt:""});i.src=p.avatar_url;return i}
 return h("span",{class:c,"aria-hidden":"true",text:(p.username||"?").slice(0,1).toUpperCase()})}
 const okPic=u=>typeof u==="string"&&u.startsWith(SUPABASE_URL+"/storage/v1/object/public/pictures/");
@@ -540,7 +646,7 @@ const myVote=did=>(S.user&&S.votes.find(v=>v.debate_id===did&&v.user_id===S.user
 function card(d,mine){const v=vis(d),n=S.args.filter(a=>a.debate_id===d.id).length,t=tally(d.id),fi=followedIn(d,mine||myFollows()),ht=heat(d),bs=boostsOf(d.id);
 const L=leadOf(t,v);
 const bar=h("div",{class:"bar mini"},h("span",{class:"ba",style:"width:"+pct(t.c,t.nb,v.g.k)}),h("span",{class:"bu",style:"width:"+pct(t.c,t.nb,"u")}),h("span",{class:"bb",style:"width:"+pct(t.c,t.nb,v.r.k)}));
-return h("a",{class:"card",href:"#d-"+d.id},isPinned(d)?h("span",{class:"hot",text:"📌 "+T("Pinned")}):ht+bs>=3?h("span",{class:"hot",text:"🔥 "+T("Hot")}):null,h("div",{class:"cwho"},avatar(d.created_by),h("span",{dir:"auto",text:uname(d.created_by)},ornEl(d.created_by))),h("h3",{dir:"auto"},...rich(d.title,false)),pic(d.image_url),
+return h("a",{class:"card",href:"#d-"+d.id},isPinned(d)?h("span",{class:"hot",text:"📌 "+T("Pinned")}):ht+bs>=3?h("span",{class:"hot",text:"🔥 "+T("Hot")}):null,h("div",{class:"cwho"},avatar(d.created_by),h("span",{class:nsc(d.created_by),dir:"auto",text:uname(d.created_by)},ornEl(d.created_by))),h("h3",{dir:"auto"},...rich(d.title,false)),pic(d.image_url),
 h("div",{class:"crow"},bar,h("b",{class:"lead "+L.c,dir:"ltr",text:L.p})),
 h("div",{class:"meta",text:N(ht,"participant")+" · "+N(n,"argument")+" · "+N(t.nb,"voter")+(bs?" · 🚀 "+bs:"")}),
 fi.length?h("div",{class:"meta fol"},...fi.slice(0,3).map(id=>avatar(id)),h("span",{dir:"auto",text:fi.length>1?T("{0} and {1} more you follow took part",uname(fi[0]),fi.length-1):T("{0} took part",uname(fi[0]))})):null,
@@ -602,7 +708,7 @@ const ds=[...S.debates.values()].filter(d=>d.created_by!==u&&ids.has(d.id));
 if(!ds.length)box.append(h("p",{class:"empty",text:T("Nothing here yet. Vote or argue in a debate and it will show up here.")}));
 for(const d of ds)box.append(card(d))}
 $("nav-page").addEventListener("click",e=>{e.preventDefault();if(!needUser())return;if(amGuest()){toast(T("Guests have no personal page. Create an account to get one."));return}location.hash="u-"+S.user.id});
-function personRow(id,onclick,extra){const p=S.profiles.get(id)||{};return h("a",{class:"rowitem",href:"#u-"+id,onclick:onclick||(()=>{})},avatar(id),h("div",{class:"grow",dir:"auto"},uname(id),ornEl(id),extra?h("div",{class:"meta",text:extra}):p.bio?h("div",{class:"meta",dir:"auto",text:p.bio}):null))}
+function personRow(id,onclick,extra){const p=S.profiles.get(id)||{};return h("a",{class:"rowitem",href:"#u-"+id,onclick:onclick||(()=>{})},avatar(id),h("div",{class:"grow",dir:"auto"},h("span",{class:nsc(id),text:uname(id)}),ornEl(id),extra?h("div",{class:"meta",text:extra}):p.bio?h("div",{class:"meta",dir:"auto",text:p.bio}):null))}
 function showPeople(title,ids,extra){const dlg=$("dlg-ppl"),box=$("ppl-list");$("ppl-h").textContent=title;box.replaceChildren();
 if(!ids.length)box.append(h("p",{class:"empty",text:T("Nobody yet.")}));
 for(const id of ids)box.append(personRow(id,()=>dlg.close(),extra&&extra.get(id)));if(!dlg.open)dlg.showModal()}
@@ -634,7 +740,7 @@ store.set(seenKey(),String(Date.now()));update();if(!dlg.open)dlg.showModal()});
 $("nt-close").addEventListener("click",()=>$("dlg-notif").close());
 $("ppl-close").addEventListener("click",()=>$("dlg-ppl").close());
 function renderUser(p){const u=S.user,self=!!u&&u.id===p.id,can=!!u&&!amGuest()&&!self,fol=S.follows.filter(f=>f.followee===p.id).length,ing=S.follows.filter(f=>f.follower===p.id).length,mine=!!u&&S.follows.some(f=>f.follower===u.id&&f.followee===p.id);
-$("u-av").replaceChildren(avatar(p.id,true));$("u-name").replaceChildren(...[p.username,ornEl(p.id)].filter(Boolean));
+$("u-av").replaceChildren(avatar(p.id,true));$("u-name").replaceChildren(...[h("span",{class:nsc(p.id),text:p.username}),ornEl(p.id)].filter(Boolean));
 $("u-cover").replaceChildren(...(okPic(p.cover_url)?[Object.assign(h("img",{class:"cover",alt:""}),{src:p.cover_url})]:[]));
 const fIds=S.follows.filter(f=>f.followee===p.id).map(f=>f.follower),gIds=S.follows.filter(f=>f.follower===p.id).map(f=>f.followee);
 $("u-meta").replaceChildren(h("button",{class:"link",type:"button",text:N(fol,"follower"),onclick:()=>showPeople(N(fol,"follower"),fIds)})," · ",h("button",{class:"link",type:"button",text:T("{0} following",ing),onclick:()=>showPeople(T("{0} following",ing),gIds)}),self?" · "+T("{0} tokens",p.tokens||0):"",p.is_blocked&&isAdmin()?" · "+T("Blocked"):"");
@@ -706,10 +812,10 @@ $("online").hidden=!S.online;$("online").textContent=T("{0} online",S.online);$(
 if($("dlg-online").open)renderOnline();
 const id=routeId(),d=id&&S.debates.get(id),cid=chatId(),chat=u&&cid&&S.chats.find(c=>c.id===cid&&c.status==="accepted");
 const pid=userId(),pp=pid&&S.profiles.get(pid),page=pp&&!pp.is_guest?pp:null;
-const view=d?"debate":chat?"chat":u&&(cid||location.hash==="#chats")?"chats":page?"user":location.hash==="#posts"?"posts":location.hash==="#debates"?"debates":"home";
-for(const k of ["home","debate","chats","chat","user","debates","posts"])$("view-"+k).hidden=view!==k;$("open-new").hidden=view==="chat"||view==="debate";
+const view=d?"debate":chat?"chat":u&&(cid||location.hash==="#chats")?"chats":page?"user":location.hash==="#posts"?"posts":location.hash==="#debates"?"debates":location.hash==="#shop"?"shop":"home";
+for(const k of ["home","debate","chats","chat","user","debates","posts","shop"])$("view-"+k).hidden=view!==k;$("open-new").hidden=view==="chat"||view==="debate"||view==="shop";
 const cur=(el,on)=>{if(on)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")};
-cur($("nav-general"),view==="home");cur($("nav-posts"),view==="posts");cur($("nav-debates"),view==="debates");cur($("nav-page"),view==="user"&&!!u&&pid===u.id);
+cur($("nav-general"),view==="home");cur($("nav-posts"),view==="posts");cur($("nav-debates"),view==="debates");cur($("nav-shop"),view==="shop");cur($("nav-page"),view==="user"&&!!u&&pid===u.id);
 if(id&&!d&&S.loaded&&S.route!=="missing"){S.route="missing";toast(T("That debate was not found."))}
 const ae=document.activeElement,key0=view==="home"?"home:"+location.hash:view==="posts"?"posts":view==="user"?"u:"+pid:null;if(key0&&key0===S.route&&ae&&ae.closest&&ae.closest(".rform"))return;
 if(view==="debate"){const key="d:"+d.id;if(S.route!==key){S.route=key;openDebate(d);scrollTo(0,0)}updateDebate(d);
@@ -720,6 +826,7 @@ else if(view==="chats"){S.route="chats";renderChats()}
 else if(view==="user"){const key="u:"+pid;if(S.route!==key){S.route=key;scrollTo(0,0)}renderUser(page)}
 else if(view==="debates"){if(S.route!=="debates"){S.route="debates";scrollTo(0,0)}renderList()}
 else if(view==="posts"){if(S.route!=="posts"){S.route="posts";scrollTo(0,0)}renderPosts()}
+else if(view==="shop"){if(S.route!=="shop"){S.route="shop";S.shopKey="";scrollTo(0,0)}renderShop()}
 else{const key="home:"+location.hash;if(!id&&S.route!==key){S.route=key;scrollTo(0,0)}renderFeed()}
 }
 /* ---------- admin ---------- */
@@ -781,7 +888,7 @@ addEventListener("hashchange",update);
 let sx=null,sy=0;
 addEventListener("touchstart",e=>{const t=e.touches[0];sy=t.clientY;sx=e.touches.length===1&&!document.querySelector("dialog[open]")&&!e.target.closest("input,textarea,select")?t.clientX:null},{passive:true});
 addEventListener("touchend",e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;if(Math.abs(dx)<70||Math.abs(dy)>50)return;
-const u=S.user,tabs=(u&&!amGuest()?["u-"+u.id]:[]).concat(["","posts","debates"]),i=tabs.indexOf(location.hash.slice(1));if(i<0)return;
+const u=S.user,tabs=(u&&!amGuest()?["u-"+u.id]:[]).concat(["","posts","debates","shop"]),i=tabs.indexOf(location.hash.slice(1));if(i<0)return;
 const j=i+(dx<0?1:-1)*(LANG==="ar"?-1:1);if(j>=0&&j<tabs.length)location.hash=tabs[j]},{passive:true});
 /* ---------- data ---------- */
 let loading=false,again=false;
@@ -793,16 +900,16 @@ const qs=[
 S.sb.from("debates").select("id,title,side_a,side_b,created_by,created_at,image_url,pinned_until").order("created_at",{ascending:false}),
 S.sb.from("arguments").select("id,debate_id,side,body,author,created_at,image_url,parent_id").order("created_at",{ascending:true}),
 S.sb.from("votes").select("debate_id,user_id,stance_before,stance_after"),
-S.sb.from("profiles").select("id,username,avatar_url,is_admin,bio,tokens,last_grant,is_guest,is_blocked,ornament,cover_url"),
+S.sb.from("profiles").select("id,username,avatar_url,is_admin,bio,tokens,last_grant,is_guest,is_blocked,ornament,cover_url,name_style,frame"),
 S.sb.from("follows").select("follower,followee,created_at"),
 S.sb.from("posts").select("id,author,body,image_url,created_at").order("created_at",{ascending:false}).limit(200),
 S.sb.from("post_replies").select("id,post_id,author,body,created_at").order("created_at",{ascending:true}),
 S.sb.from("boosts").select("id,user_id,debate_id,post_id,argument_id,created_at"),
 S.sb.from("reports").select("id,reporter,target,created_at").order("created_at",{ascending:false}).limit(50)];
-if(S.user)qs.push(S.sb.from("chats").select("id,requester,recipient,status,created_at").order("created_at",{ascending:false}));
-const [d,a,v,p,f,po,re,bo,rp,c]=await Promise.all(qs),e=d.error||a.error||v.error||p.error||f.error||po.error||re.error||bo.error||rp.error||(c&&c.error);
+if(S.user)qs.push(S.sb.from("chats").select("id,requester,recipient,status,created_at").order("created_at",{ascending:false}),S.sb.from("owned").select("item"));
+const [d,a,v,p,f,po,re,bo,rp,c,ow]=await Promise.all(qs),e=d.error||a.error||v.error||p.error||f.error||po.error||re.error||bo.error||rp.error||(c&&c.error);
 if(e){status(T("Debates could not be loaded: {0}",e.message))}
-else{S.debates=new Map(d.data.map(x=>[x.id,x]));S.args=a.data;S.votes=v.data;S.profiles=new Map(p.data.map(x=>[x.id,x]));S.follows=f.data;S.posts=po.data;S.replies=re.data;S.boosts=bo.data;S.reports=rp.data;if(c)S.chats=c.data;else if(!S.user)S.chats=[];S.loaded=true;status("")}
+else{S.debates=new Map(d.data.map(x=>[x.id,x]));S.args=a.data;S.votes=v.data;S.profiles=new Map(p.data.map(x=>[x.id,x]));S.follows=f.data;S.posts=po.data;S.replies=re.data;S.boosts=bo.data;S.reports=rp.data;if(c)S.chats=c.data;else if(!S.user)S.chats=[];S.owned=new Set(S.user&&ow&&ow.data?ow.data.map(x=>x.item):[]);S.loaded=true;status("")}
 }catch(x){status(T("Debates could not be loaded. Check your connection and try again."))}
 loading=false;update();
 if(again||uid!==(S.user&&S.user.id)){again=false;load()}else claim();
@@ -871,7 +978,7 @@ if(dlgAuth.open)dlgAuth.close();toast(T("You are in as a guest. You can vote and
 $("auth-guest").addEventListener("click",guestIn);$("btn-guest").addEventListener("click",guestIn);
 const dlgMe=$("dlg-me");
 $("btn-me").addEventListener("click",()=>{const p=S.profiles.get(S.user.id)||{},g=amGuest();$("me-err").textContent="";$("me-av").replaceChildren(avatar(S.user.id,true));
-$("me-tok").textContent=T("{0} tokens · next 50 in {1}",p.tokens||0,nextIn(p));$("me-tok").hidden=g;$("me-guest").hidden=!g;$("me-picf").hidden=g;$("me-biof").hidden=g;$("me-namef").hidden=g;$("me-coverf").hidden=g;$("me-ornf").hidden=g;renderOrns();$("me-newname").value="";
+$("me-tok").textContent=T("{0} tokens · next 50 in {1}",p.tokens||0,nextIn(p));$("me-tok").hidden=g;$("me-guest").hidden=!g;$("me-picf").hidden=g;$("me-biof").hidden=g;$("me-namef").hidden=g;$("me-coverf").hidden=g;$("me-ornf").hidden=g;$("me-newname").value="";
 $("me-page").hidden=g;$("me-page").href="#u-"+S.user.id;$("me-bio").value=p.bio||"";$("me-close").textContent=T(g?"Done":"Save");dlgMe.showModal()});
 $("me-page").addEventListener("click",()=>dlgMe.close());
 $("me-rename").addEventListener("click",async()=>{const err=$("me-err"),n=$("me-newname").value.trim(),p=(S.user&&S.profiles.get(S.user.id))||{};
@@ -881,11 +988,33 @@ if((p.tokens||0)<25){err.textContent=T("You need 25 tokens to change your name."
 $("me-rename").disabled=true;const {error}=await S.sb.rpc("change_username",{new_name:n});$("me-rename").disabled=false;
 if(error){err.textContent=/taken|duplicate/i.test(error.message)?T("That username is taken. Try another."):T("The name could not be changed: {0}",error.message);return}
 $("me-newname").value="";await load();$("me-tok").textContent=T("{0} tokens · next 50 in {1}",(S.profiles.get(S.user.id)||{}).tokens||0,nextIn(S.profiles.get(S.user.id)||{}));err.textContent=T("Your name is now {0}.",n)});
-function renderOrns(){const box=$("me-orns"),p=(S.user&&S.profiles.get(S.user.id))||{};box.replaceChildren();
-for(const i of [1,2,3,4,5,6,7,8])box.append(h("button",{class:"boost",type:"button","aria-pressed":String(p.ornament===i),onclick:async()=>{const err=$("me-err"),cur=(S.profiles.get(S.user.id)||{}).tokens||0;
-if(cur<ORNP[i]){err.textContent=T("You need {0} tokens for this.",ORNP[i]);return}
-const {data,error}=await S.sb.rpc("buy_ornament",{o:i});if(error||typeof data!=="number"){err.textContent=error?T("That could not be saved: {0}",error.message):T("You need {0} tokens for this.",ORNP[i]);return}
-await load();$("me-tok").textContent=T("{0} tokens · next 50 in {1}",data,nextIn(S.profiles.get(S.user.id)||{}));err.textContent=T("Ornament added.");renderOrns()}},ornSvg(i),String(ORNP[i])))}
+/* ---------- shop ---------- */
+function shopPrev(i){const u=S.user&&!amGuest()?S.user.id:null;
+if(i<100){const e=ornSvg(i);e.classList.add("big");return e}
+if(i<200)return h("b",{class:"ns n"+i,dir:"auto",text:u?uname(u):"Wiser"});
+const a=u?avatar(u):h("span",{class:"av",text:"W"});a.className="av mid f"+i;return a}
+function renderShop(){const u=S.user,g=amGuest(),p=(u&&S.profiles.get(u.id))||{},tk=p.tokens||0,box=$("shop-list");
+const key=[LANG,u&&u.id,g,tk,p.username,p.avatar_url,p.ornament,p.name_style,p.frame,[...S.owned].join()].join("|");if(S.shopKey===key&&box.children.length)return;S.shopKey=key;
+$("shop-tok").textContent=u&&!g?T("You have {0} tokens.",tk)+" "+T("What you buy stays yours. Switch between your things any time for free."):T("Sign in to buy things. What you buy stays yours.");
+box.replaceChildren();
+for(const [title,list] of SHOP){box.append(h("h2",{class:"sec",text:T(title)}));const grid=h("div",{class:"shop"});
+for(const [i,n,pr] of list){const own=S.owned.has(i),on=own&&p[slotOf(i)]===i;
+grid.append(h("div",{class:"item"+(on?" on":"")},h("div",{class:"prev"},shopPrev(i)),h("div",{class:"iname",text:T(n)}),
+own?h("button",{class:"btn sm"+(on?"":" ghost"),type:"button","aria-pressed":String(on),text:T(on?"In use ✓":"Use"),onclick:()=>equip(on?baseOf(i):i)}):h("button",{class:"btn sm",type:"button",text:T("{0} tokens",pr),onclick:()=>askBuy(i)})))}
+box.append(grid)}}
+async function equip(i){if(!S.user)return;const {data,error}=await S.sb.rpc("equip_item",{i});if(error||data===false)toast(T("That could not be saved: {0}",error?error.message:""));await load()}
+let buying=0;
+function askBuy(i){if(!needUser())return;if(amGuest()){toast(T("Guests can't buy things. Create an account first."));return}
+const it=ITEM.get(i),tk=(S.profiles.get(S.user.id)||{}).tokens||0;buying=i;$("buy-prev").replaceChildren(shopPrev(i));
+$("buy-q").textContent=T("Buy {0} for {1} tokens?",T(it.n),it.p);$("buy-err").textContent=(tk<it.p?T("You need {0} tokens for this.",it.p)+" ":"")+T("You have {0} tokens.",tk);
+$("buy-ok").disabled=tk<it.p;$("dlg-buy").showModal()}
+$("buy-cancel").addEventListener("click",()=>$("dlg-buy").close());
+$("buy-ok").addEventListener("click",async()=>{const i=buying,it=ITEM.get(i);if(!it||!S.user)return;$("buy-ok").disabled=true;
+const {data,error}=await S.sb.rpc("buy_item",{i});
+if(error||typeof data!=="number"){$("buy-err").textContent=error?T("That could not be saved: {0}",error.message):T("You need {0} tokens for this.",it.p);return}
+await S.sb.rpc("equip_item",{i});$("dlg-buy").close();await load();toast(T("{0} is yours now.",T(it.n)))});
+$("me-shop").addEventListener("click",()=>{dlgMe.close();location.hash="shop"});
+$("tok").addEventListener("click",()=>{location.hash="shop"});
 $("me-cover").addEventListener("change",async()=>{const f=$("me-cover").files[0],err=$("me-err");if(!f||!S.user)return;err.textContent=T("Uploading…");
 try{const url=await uploadPic(f);const sv=await S.sb.from("profiles").update({cover_url:url}).eq("id",S.user.id);if(sv.error)throw sv.error;await load();err.textContent=T("Picture updated.")}
 catch(x){err.textContent=T("The picture could not be saved. Try another image.")}
@@ -944,7 +1073,7 @@ const u=session?session.user:null,changed=(u&&u.id)!==(S.user&&S.user.id);
 S.user=u;if(changed)claimAt=0;if(changed)setTimeout(()=>{load();trackMe()},0);update()});
 load();
 if(!store.get("wiser-hi"))try{dlgHi.showModal()}catch(x){}
-setInterval(()=>{if(!document.hidden&&!dlgNew.open&&!dlgAuth.open&&!dlgMe.open&&!dlgHi.open)load()},15000);
+setInterval(()=>{if(!document.hidden&&!dlgNew.open&&!dlgAuth.open&&!dlgMe.open&&!dlgHi.open&&!$("dlg-buy").open)load()},15000);
 setInterval(()=>{if(!document.hidden&&chatId())loadMsgs()},4000);
 try{const key=crypto.randomUUID?crypto.randomUUID():String(Math.random()),ch=S.sb.channel("online",{config:{presence:{key}}});
 ch.on("presence",{event:"sync"},()=>{const st=Object.values(ch.presenceState());S.online=st.length;S.onlineIds=st.map(a=>a&&a[0]&&a[0].uid).filter(x=>typeof x==="string");update()}).subscribe(st=>{if(st==="SUBSCRIBED"){S.ch=ch;trackMe()}})}catch(x){}
