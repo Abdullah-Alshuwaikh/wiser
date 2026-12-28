@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wiser debates</title>
 <meta name="description" content="Wiser: talk, debate and share what you think.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 13h6z' fill='%23087a5c'/%3E%3Cpath d='M14 11h6L9 22l1-9h4z' fill='%23c92a41'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%235aa9ff'/%3E%3Cpath d='M13.5 3.5 6 13.5h4.6l-1 7 7.4-10.2h-4.7z' fill='%230f1720'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -17,7 +17,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gynsYCx1C3rJqyvYgTR9gg_HlZ6SxVz
 </script>
 <style>
 /* Layout idea: one narrow ballot-paper column; side A always pulls left, side B always pulls right. */
-:root{color-scheme:light;--paper:#f2f5fb;--card:#ffffff;--ink:#101a33;--mute:#5a6682;--line:#d8e0ee;--a:#087a5c;--a-soft:#ddf3eb;--b:#c92a41;--b-soft:#fbe3e6;--u:#aab4c8;--gold:#f0b429;--gold-soft:#fdf1cf;--btn:#2b59f0;--on-btn:#ffffff;
+:root{color-scheme:dark;--paper:#222b36;--card:#2d3844;--ink:#eef2f6;--mute:#a7b4c2;--line:#415060;--a:#45d4aa;--a-soft:#1f4a44;--b:#ff8c9b;--b-soft:#55303a;--u:#6b7a8a;--gold:#f5c451;--gold-soft:#4a3f1f;--btn:#5aa9ff;--on-btn:#0f1720;
 --display:"Readex Pro","Segoe UI",Tahoma,sans-serif;--body:"Readex Pro","Segoe UI",Tahoma,sans-serif}
 :root[data-theme="light"]{color-scheme:light;--paper:#fafaf7;--card:#ffffff;--ink:#17181c;--mute:#5f636b;--line:#e3e3de;--a:#087a5c;--a-soft:#e2f4ee;--b:#c92a41;--b-soft:#fce6e9;--u:#b9bac0;--gold:#e5a100;--gold-soft:#fff3cf;--btn:#17181c;--on-btn:#ffffff}
 :root[data-theme="dark"]{color-scheme:dark;--paper:#0d1014;--card:#171b22;--ink:#f1f3f5;--mute:#9aa3ad;--line:#2a313b;--a:#3fd0a6;--a-soft:#0f3a31;--b:#ff8394;--b-soft:#45202a;--u:#566070;--gold:#f5c451;--gold-soft:#3b3013;--btn:#f5c451;--on-btn:#191400}
@@ -263,19 +263,32 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 .rto{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-bottom:6px;overflow-wrap:anywhere}
 .rto .link{margin:0;text-decoration:none}
 #btn-bell{position:relative}
+/* eighth pass: settings in one place, dim regular look, single lead percentage, author on debate cards, ornaments, profile header picture */
+.mark svg{width:30px;height:30px}
+.mark{gap:8px}
+.top{padding-top:16px}
+dialog{max-height:92vh;overflow:auto}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;font-weight:600}
+.setacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.lead{font-weight:700;font-size:20px;color:var(--mute);font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.lead.a{color:var(--a)}.lead.b{color:var(--b)}
+.dtop{display:flex;align-items:center;gap:12px;margin-top:14px}
+.dtop .lead{font-size:34px;line-height:1}
+.dtop .pick{flex:1;margin-top:0}
+.cwho{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-top:14px}
+.hot+.cwho{margin-top:8px}
+.cwho+h3{margin-top:6px}
+.crow{display:flex;align-items:center;gap:10px;margin-top:12px}
+.crow .bar.mini{flex:1;margin-top:0}
+.cover{display:block;width:100%;height:130px;object-fit:cover;border-radius:18px;margin-top:8px}
+.orns{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="prefs">
-<div class="sw" role="group" aria-label="Theme" data-ta="Theme"><button type="button" data-theme-set="auto" data-t="Regular">Regular</button><button type="button" data-theme-set="light" data-t="Light">Light</button><button type="button" data-theme-set="dark" data-t="Dark">Dark</button></div>
-<button type="button" class="about" id="btn-top" aria-label="Most boosted" data-ta="Most boosted">🏆</button>
-<button type="button" class="about" id="btn-about" aria-label="About Wiser" data-ta="About Wiser" data-keep>?</button>
-<div class="sw" role="group" aria-label="Language" data-ta="Language"><button type="button" data-lang-set="en" data-keep>English</button><button type="button" data-lang-set="ar" data-keep>العربية</button></div>
-</div>
 <div class="head">
 <header class="top">
-<a class="mark" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 13h6z" style="fill:var(--a)"/><path d="M14 11h6L9 22l1-9h4z" style="fill:var(--b)"/></svg>Wiser</a>
+<a class="mark" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" style="fill:var(--btn)"/><path d="M13.5 3.5 6 13.5h4.6l-1 7 7.4-10.2h-4.7z" style="fill:var(--on-btn)"/></svg>Wiser</a>
 <div class="tools">
 <button class="online" id="online" type="button" hidden disabled></button>
 <span class="tok" id="tok" hidden></span>
@@ -284,6 +297,7 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 <button class="avbtn" id="btn-me" type="button" aria-label="Your profile" data-ta="Your profile" hidden></button>
 <button class="btn ghost sm" id="btn-signin" type="button" data-t="Sign in">Sign in</button>
 <button class="btn ghost sm" id="btn-guest" type="button" data-t="Continue as guest">Continue as guest</button>
+<button class="about" id="btn-set" type="button" aria-label="Settings" data-ta="Settings">⚙</button>
 <button class="btn sm" id="open-new" type="button" data-t="New debate">New debate</button>
 </div>
 </header>
@@ -323,6 +337,7 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 </main>
 <main id="view-user" hidden>
 <a class="back" href="#debates" data-t="← All debates">← All debates</a>
+<div id="u-cover"></div>
 <div class="uhead"><span id="u-av"></span><div><h1 id="u-name" dir="auto"></h1><div class="meta" id="u-meta"></div></div></div>
 <p class="bio" id="u-bio" dir="auto"></p>
 <div class="acts"><button class="btn sm" id="u-follow" type="button" hidden></button><button class="btn ghost sm" id="u-chat" type="button" hidden data-t="Chat →">Chat →</button><button class="btn ghost sm" id="u-edit" type="button" hidden data-t="Edit profile">Edit profile</button><button class="btn ghost sm" id="u-give" type="button" hidden data-t="Give tokens">Give tokens</button><button class="btn ghost sm" id="u-report" type="button" hidden data-t="Report">Report</button><button class="btn ghost sm" id="u-block" type="button" hidden></button></div>
@@ -337,7 +352,7 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 <h1 id="d-title" dir="auto"></h1>
 <div class="meta" id="d-date"></div>
 <div class="dacts"><span id="d-boost"></span><button class="btn ghost sm" id="d-share" type="button" data-t="Share">Share</button><button class="btn ghost sm" id="d-pin" type="button" hidden data-t="Pin for a day · 20 tokens">Pin for a day · 20 tokens</button><button class="btn ghost sm" id="d-report" type="button" hidden data-t="Report">Report</button><button class="link danger" id="d-del" type="button" hidden data-t="Delete this debate">Delete this debate</button></div>
-<div class="pick" id="pick-vote"></div>
+<div class="dtop"><b class="lead" id="d-lead" dir="ltr"></b><div class="pick" id="pick-vote"></div></div>
 <p class="meta" id="say-sub"></p>
 <div id="d-pic"></div>
 </div>
@@ -379,6 +394,8 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 <div class="f" id="me-picf" style="margin-top:14px"><label for="me-file" data-t="Profile picture">Profile picture</label><input id="me-file" type="file" accept="image/*"><small data-t="It is cropped to a square and shown next to your arguments.">It is cropped to a square and shown next to your arguments.</small></div>
 <div class="f" id="me-biof"><label for="me-bio" data-t="Bio">Bio</label><textarea id="me-bio" maxlength="200" dir="auto" placeholder="A few words about you (optional)" data-tp="A few words about you (optional)"></textarea></div>
 <div class="f" id="me-namef"><label for="me-newname" data-t="Change your name">Change your name</label><input id="me-newname" maxlength="20" dir="auto" autocomplete="off"><button class="btn ghost sm" type="button" id="me-rename" data-t="Change name · 25 tokens">Change name · 25 tokens</button></div>
+<div class="f" id="me-coverf"><label for="me-cover" data-t="Header picture">Header picture</label><input id="me-cover" type="file" accept="image/*"></div>
+<div class="f" id="me-ornf"><label data-t="Ornaments">Ornaments</label><div class="orns" id="me-orns"></div><small data-t="Shown beside your name. A new one replaces the old one.">Shown beside your name. A new one replaces the old one.</small></div>
 <div class="err" id="me-err" role="status"></div>
 <div class="row"><button class="btn ghost" type="button" id="btn-signout" data-t="Sign out">Sign out</button><button class="btn" type="button" id="me-close" data-t="Save">Save</button></div>
 </dialog>
@@ -391,6 +408,13 @@ dialog{border:0;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 <h2 id="ppl-h"></h2>
 <div id="ppl-list"></div>
 <div class="row"><span></span><button class="btn" type="button" id="ppl-close" data-t="Close">Close</button></div>
+</dialog>
+<dialog id="dlg-set" aria-labelledby="set-h">
+<h2 id="set-h" data-t="Settings">Settings</h2>
+<div class="setrow"><span data-t="Theme">Theme</span><div class="sw" role="group" aria-label="Theme" data-ta="Theme"><button type="button" data-theme-set="auto" data-t="Regular">Regular</button><button type="button" data-theme-set="light" data-t="Light">Light</button><button type="button" data-theme-set="dark" data-t="Dark">Dark</button></div></div>
+<div class="setrow"><span data-t="Language">Language</span><div class="sw" role="group" aria-label="Language" data-ta="Language"><button type="button" data-lang-set="en" data-keep>English</button><button type="button" data-lang-set="ar" data-keep>العربية</button></div></div>
+<div class="setacts"><button class="btn ghost sm" id="btn-top" type="button">🏆 <span data-t="Most boosted">Most boosted</span></button><button class="btn ghost sm" id="btn-about" type="button" data-t="About Wiser">About Wiser</button></div>
+<div class="row"><span></span><button class="btn" type="button" id="set-close" data-t="Close">Close</button></div>
 </dialog>
 <dialog id="dlg-notif" aria-labelledby="nt-h">
 <h2 id="nt-h" data-t="Notifications">Notifications</h2>
@@ -426,7 +450,7 @@ const $=id=>document.getElementById(id);
 const S={sb:null,user:null,debates:new Map(),args:[],votes:[],profiles:new Map(),chats:[],follows:[],posts:[],replies:[],boosts:[],reports:[],replyTo:null,utab:"posts",open:new Set(),pf:"all",online:0,onlineIds:[],ch:null,q:"",gq:"",sort:"hot",loaded:false,peek:{},drafts:{},route:null};
 const OK=new Set(["a","b","u"]);
 const AR=window.WISER_AR||{};
-Object.assign(AR,{"Reply":"رد","Write a reply":"اكتب ردًا","Your reply could not be sent: {0}":"تعذّر إرسال ردك: {0}","Delete this reply?":"هل تريد حذف هذا الرد؟","Regular":"عادي","Took part":"شاركت فيها","Boost":"دعم","Notifications":"الإشعارات","Most boosted":"الأكثر دعمًا","Most boosted this week":"الأكثر دعمًا هذا الأسبوع","Report":"إبلاغ","Share":"مشاركة","Pin for a day · 20 tokens":"تثبيت ليوم · 20 رمزًا","Pinned":"مثبّت","You need 20 tokens to pin a debate.":"تحتاج إلى 20 رمزًا لتثبيت حوار.","Pinned to the top for a day.":"تم التثبيت في الأعلى ليوم واحد.","Link copied.":"تم نسخ الرابط.","Report this to the owner of Wiser?":"هل تريد إبلاغ مالك Wiser عن هذا؟","Reported. Thank you.":"تم الإبلاغ. شكرًا لك.","Block":"حظر","Unblock":"إلغاء الحظر","Blocked":"محظور","Nothing new yet.":"لا جديد بعد.","{0} replied to your argument":"ردّ {0} على حجتك","{0} argued in your debate":"شارك {0} بحجة في حوارك","{0} replied to your post":"ردّ {0} على منشورك","{0} boosted your debate":"دعم {0} حوارك","{0} boosted your post":"دعم {0} منشورك","{0} boosted your argument":"دعم {0} حجتك","{0} followed you":"تابعك {0}","{0} sent a report":"أرسل {0} بلاغًا","Talk, debate and share what you think.":"تحدّث وحاور وشارك رأيك."});
+Object.assign(AR,{"Reply":"رد","Write a reply":"اكتب ردًا","Your reply could not be sent: {0}":"تعذّر إرسال ردك: {0}","Delete this reply?":"هل تريد حذف هذا الرد؟","Regular":"عادي","Took part":"شاركت فيها","Boost":"دعم","Notifications":"الإشعارات","Most boosted":"الأكثر دعمًا","Most boosted this week":"الأكثر دعمًا هذا الأسبوع","Report":"إبلاغ","Share":"مشاركة","Pin for a day · 20 tokens":"تثبيت ليوم · 20 رمزًا","Pinned":"مثبّت","You need 20 tokens to pin a debate.":"تحتاج إلى 20 رمزًا لتثبيت حوار.","Pinned to the top for a day.":"تم التثبيت في الأعلى ليوم واحد.","Link copied.":"تم نسخ الرابط.","Report this to the owner of Wiser?":"هل تريد إبلاغ مالك Wiser عن هذا؟","Reported. Thank you.":"تم الإبلاغ. شكرًا لك.","Block":"حظر","Unblock":"إلغاء الحظر","Blocked":"محظور","Nothing new yet.":"لا جديد بعد.","{0} replied to your argument":"ردّ {0} على حجتك","{0} argued in your debate":"شارك {0} بحجة في حوارك","{0} replied to your post":"ردّ {0} على منشورك","{0} boosted your debate":"دعم {0} حوارك","{0} boosted your post":"دعم {0} منشورك","{0} boosted your argument":"دعم {0} حجتك","{0} followed you":"تابعك {0}","{0} sent a report":"أرسل {0} بلاغًا","Talk, debate and share what you think.":"تحدّث وحاور وشارك رأيك.","Settings":"الإعدادات","Header picture":"صورة الغلاف","Ornaments":"الزينة","Shown beside your name. A new one replaces the old one.":"تظهر بجانب اسمك. الجديدة تستبدل القديمة.","You need {0} tokens for this.":"تحتاج إلى {0} رمزًا لهذا.","Ornament added.":"تمت إضافة الزينة."});
 const ARN={argument:"الحجج",voter:"المصوّتون",changed:"غيّروا رأيهم",follower:"المتابِعون",visitor:"زوّار",participant:"المشاركون"};
 const store={get(k){try{return localStorage.getItem(k)}catch(x){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(x){}}};
 let LANG="en";
@@ -457,7 +481,9 @@ const uname=id=>(S.profiles.get(id)||{}).username||T("Someone");
 const userId=()=>{const m=/^#u-([0-9a-f-]{36})$/.exec(location.hash);return m&&m[1]};
 const isGuest=id=>(S.profiles.get(id)||{}).is_guest===true;
 const amGuest=()=>!!S.user&&(S.user.is_anonymous===true||isGuest(S.user.id));
-const nameEl=id=>isGuest(id)||!S.profiles.has(id)?h("span",{dir:"auto",text:uname(id)}):h("a",{class:"plain",href:"#u-"+id,dir:"auto",text:uname(id)});
+const ORN={1:"⭐",2:"🔥",3:"🌙",4:"🌹",5:"⚡",6:"🦅",7:"💎",8:"👑"},ORNP={1:30,2:30,3:40,4:40,5:50,6:60,7:80,8:100};
+const orn=id=>{const o=ORN[(S.profiles.get(id)||{}).ornament];return o?" "+o:""};
+const nameEl=id=>isGuest(id)||!S.profiles.has(id)?h("span",{dir:"auto",text:uname(id)}):h("a",{class:"plain",href:"#u-"+id,dir:"auto",text:uname(id)+orn(id)});
 function nextIn(p){const ms=new Date(p.last_grant).getTime()+864e5-Date.now();if(!p.last_grant||!(ms>0))return T("a moment");const m=Math.ceil(ms/6e4);return Math.floor(m/60)+"h "+(m%60)+"m"}
 const isAdmin=()=>!!S.user&&(S.profiles.get(S.user.id)||{}).is_admin===true;
 function avatar(id,big){const p=S.profiles.get(id)||{},c="av"+(big?" big":"");
@@ -495,14 +521,14 @@ const boostsOf=id=>S.boosts.filter(b=>b.debate_id===id).length;
 const myVote=did=>(S.user&&S.votes.find(v=>v.debate_id===did&&v.user_id===S.user.id))||null;
 /* ---------- home ---------- */
 function card(d,mine){const v=vis(d),n=S.args.filter(a=>a.debate_id===d.id).length,t=tally(d.id),fi=followedIn(d,mine||myFollows()),ht=heat(d),bs=boostsOf(d.id);
-const leg=h("div",{class:"split"},h("span",{class:"ka",dir:"auto"}),h("span",{class:"ku"}),h("span",{class:"kb",dir:"auto"}));
+const L=leadOf(t,v);
 const bar=h("div",{class:"bar mini"},h("span",{class:"ba",style:"width:"+pct(t.c,t.nb,v.g.k)}),h("span",{class:"bu",style:"width:"+pct(t.c,t.nb,"u")}),h("span",{class:"bb",style:"width:"+pct(t.c,t.nb,v.r.k)}));
-setSplit(leg,t.c,t.nb,v);
-return h("a",{class:"card",href:"#d-"+d.id},isPinned(d)?h("span",{class:"hot",text:"📌 "+T("Pinned")}):ht+bs>=3?h("span",{class:"hot",text:"🔥 "+T("Hot")}):null,h("h3",{dir:"auto"},...rich(d.title,false)),pic(d.image_url),
-bar,leg,
+return h("a",{class:"card",href:"#d-"+d.id},isPinned(d)?h("span",{class:"hot",text:"📌 "+T("Pinned")}):ht+bs>=3?h("span",{class:"hot",text:"🔥 "+T("Hot")}):null,h("div",{class:"cwho"},avatar(d.created_by),h("span",{dir:"auto",text:uname(d.created_by)+orn(d.created_by)})),h("h3",{dir:"auto"},...rich(d.title,false)),pic(d.image_url),
+h("div",{class:"crow"},bar,h("b",{class:"lead "+L.c,dir:"ltr",text:L.p})),
 h("div",{class:"meta",text:N(ht,"participant")+" · "+N(n,"argument")+" · "+N(t.nb,"voter")+(bs?" · 🚀 "+bs:"")}),
 fi.length?h("div",{class:"meta fol"},...fi.slice(0,3).map(id=>avatar(id)),h("span",{dir:"auto",text:fi.length>1?T("{0} and {1} more you follow took part",uname(fi[0]),fi.length-1):T("{0} took part",uname(fi[0]))})):null,
 h("div",{class:"when",text:fmtWhen(d.created_at)}))}
+function leadOf(t,v){const g=t.c[v.g.k],r=t.c[v.r.k];return !t.nb?{p:"–",c:""}:g>r?{p:pct(t.c,t.nb,v.g.k),c:"a"}:r>g?{p:pct(t.c,t.nb,v.r.k),c:"b"}:{p:pct(t.c,t.nb,v.g.k),c:""}}
 function renderList(){const box=$("list");box.replaceChildren();
 const q=S.q.trim().toLowerCase(),fol=S.sort==="following";
 let ds=[...S.debates.values()].map(d=>({d,n:S.args.filter(a=>a.debate_id===d.id).length,nb:tally(d.id).nb,ht:heat(d)+boostsOf(d.id)}));
@@ -559,7 +585,7 @@ const ds=[...S.debates.values()].filter(d=>d.created_by!==u&&ids.has(d.id));
 if(!ds.length)box.append(h("p",{class:"empty",text:T("Nothing here yet. Vote or argue in a debate and it will show up here.")}));
 for(const d of ds)box.append(card(d))}
 $("nav-page").addEventListener("click",e=>{e.preventDefault();if(!needUser())return;if(amGuest()){toast(T("Guests have no personal page. Create an account to get one."));return}location.hash="u-"+S.user.id});
-function personRow(id,onclick,extra){const p=S.profiles.get(id)||{};return h("a",{class:"rowitem",href:"#u-"+id,onclick:onclick||(()=>{})},avatar(id),h("div",{class:"grow",dir:"auto"},uname(id),extra?h("div",{class:"meta",text:extra}):p.bio?h("div",{class:"meta",dir:"auto",text:p.bio}):null))}
+function personRow(id,onclick,extra){const p=S.profiles.get(id)||{};return h("a",{class:"rowitem",href:"#u-"+id,onclick:onclick||(()=>{})},avatar(id),h("div",{class:"grow",dir:"auto"},uname(id)+orn(id),extra?h("div",{class:"meta",text:extra}):p.bio?h("div",{class:"meta",dir:"auto",text:p.bio}):null))}
 function showPeople(title,ids,extra){const dlg=$("dlg-ppl"),box=$("ppl-list");$("ppl-h").textContent=title;box.replaceChildren();
 if(!ids.length)box.append(h("p",{class:"empty",text:T("Nobody yet.")}));
 for(const id of ids)box.append(personRow(id,()=>dlg.close(),extra&&extra.get(id)));if(!dlg.open)dlg.showModal()}
@@ -591,7 +617,8 @@ store.set(seenKey(),String(Date.now()));update();if(!dlg.open)dlg.showModal()});
 $("nt-close").addEventListener("click",()=>$("dlg-notif").close());
 $("ppl-close").addEventListener("click",()=>$("dlg-ppl").close());
 function renderUser(p){const u=S.user,self=!!u&&u.id===p.id,can=!!u&&!amGuest()&&!self,fol=S.follows.filter(f=>f.followee===p.id).length,ing=S.follows.filter(f=>f.follower===p.id).length,mine=!!u&&S.follows.some(f=>f.follower===u.id&&f.followee===p.id);
-$("u-av").replaceChildren(avatar(p.id,true));$("u-name").textContent=p.username;
+$("u-av").replaceChildren(avatar(p.id,true));$("u-name").textContent=p.username+orn(p.id);
+$("u-cover").replaceChildren(...(okPic(p.cover_url)?[Object.assign(h("img",{class:"cover",alt:""}),{src:p.cover_url})]:[]));
 const fIds=S.follows.filter(f=>f.followee===p.id).map(f=>f.follower),gIds=S.follows.filter(f=>f.follower===p.id).map(f=>f.followee);
 $("u-meta").replaceChildren(h("button",{class:"link",type:"button",text:N(fol,"follower"),onclick:()=>showPeople(N(fol,"follower"),fIds)})," · ",h("button",{class:"link",type:"button",text:T("{0} following",ing),onclick:()=>showPeople(T("{0} following",ing),gIds)}),self?" · "+T("{0} tokens",p.tokens||0):"",p.is_blocked&&isAdmin()?" · "+T("Blocked"):"");
 $("u-bio").textContent=p.bio||"";$("u-bio").hidden=!p.bio;
@@ -622,7 +649,7 @@ toast(error?T("The tokens could not be given: {0}",error.message):T("{0} now has
 /* ---------- debate ---------- */
 function pickButtons(box,d){box.replaceChildren();const v=vis(d);
 for(const [val,cls,label] of [[v.g.k,"pa",v.g.t],[v.r.k,"pb",v.r.t],["u","pu",T("Undecided")]])
-box.append(h("button",{type:"button",class:cls,"data-v":val,"aria-pressed":"false",onclick:()=>castVote(d.id,val)},h("span",{dir:"auto",text:label}),h("b",{dir:"ltr"})))}
+box.append(h("button",{type:"button",class:cls,"data-v":val,"aria-pressed":"false",onclick:()=>castVote(d.id,val)},h("span",{dir:"auto",text:label})))}
 function openDebate(d){const v=vis(d);
 $("d-title").replaceChildren(...rich(d.title,true));$("d-pic").replaceChildren(...[pic(d.image_url)].filter(Boolean));$("d-date").replaceChildren(T("Posted {0} by",fmtWhen(d.created_at))+" ",nameEl(d.created_by));
 pickButtons($("pick-vote"),d);S.replyTo=null;showRto();
@@ -637,7 +664,8 @@ $("rto-x").addEventListener("click",()=>{S.replyTo=null;showRto()});
 function updateDebate(d){
 const mine=voteOf(myVote(d.id)),v=vis(d);
 $("compose").hidden=!S.user;const t=tally(d.id);
-for(const b of $("pick-vote").children){b.setAttribute("aria-pressed",String(b.dataset.v===mine));b.lastChild.textContent=pct(t.c,t.nb,b.dataset.v)}
+for(const b of $("pick-vote").children)b.setAttribute("aria-pressed",String(b.dataset.v===mine));
+const L=leadOf(t,v),le=$("d-lead");le.textContent=L.p;le.className="lead "+L.c;
 $("d-boost").replaceChildren(boostBtn("d",d.id));
 $("say-sub").textContent=N(t.nb,"voter")+" · "+T("One vote per person. You can change it.");
 const box=$("args"),list=S.args.filter(a=>a.debate_id===d.id),seen=new Set();
@@ -748,7 +776,7 @@ const qs=[
 S.sb.from("debates").select("id,title,side_a,side_b,created_by,created_at,image_url,pinned_until").order("created_at",{ascending:false}),
 S.sb.from("arguments").select("id,debate_id,side,body,author,created_at,image_url,parent_id").order("created_at",{ascending:true}),
 S.sb.from("votes").select("debate_id,user_id,stance_before,stance_after"),
-S.sb.from("profiles").select("id,username,avatar_url,is_admin,bio,tokens,last_grant,is_guest,is_blocked"),
+S.sb.from("profiles").select("id,username,avatar_url,is_admin,bio,tokens,last_grant,is_guest,is_blocked,ornament,cover_url"),
 S.sb.from("follows").select("follower,followee,created_at"),
 S.sb.from("posts").select("id,author,body,image_url,created_at").order("created_at",{ascending:false}).limit(200),
 S.sb.from("post_replies").select("id,post_id,author,body,created_at").order("created_at",{ascending:true}),
@@ -826,7 +854,7 @@ if(dlgAuth.open)dlgAuth.close();toast(T("You are in as a guest. You can vote and
 $("auth-guest").addEventListener("click",guestIn);$("btn-guest").addEventListener("click",guestIn);
 const dlgMe=$("dlg-me");
 $("btn-me").addEventListener("click",()=>{const p=S.profiles.get(S.user.id)||{},g=amGuest();$("me-err").textContent="";$("me-av").replaceChildren(avatar(S.user.id,true));
-$("me-tok").textContent=T("{0} tokens · next 50 in {1}",p.tokens||0,nextIn(p));$("me-tok").hidden=g;$("me-guest").hidden=!g;$("me-picf").hidden=g;$("me-biof").hidden=g;$("me-namef").hidden=g;$("me-newname").value="";
+$("me-tok").textContent=T("{0} tokens · next 50 in {1}",p.tokens||0,nextIn(p));$("me-tok").hidden=g;$("me-guest").hidden=!g;$("me-picf").hidden=g;$("me-biof").hidden=g;$("me-namef").hidden=g;$("me-coverf").hidden=g;$("me-ornf").hidden=g;renderOrns();$("me-newname").value="";
 $("me-page").hidden=g;$("me-page").href="#u-"+S.user.id;$("me-bio").value=p.bio||"";$("me-close").textContent=T(g?"Done":"Save");dlgMe.showModal()});
 $("me-page").addEventListener("click",()=>dlgMe.close());
 $("me-rename").addEventListener("click",async()=>{const err=$("me-err"),n=$("me-newname").value.trim(),p=(S.user&&S.profiles.get(S.user.id))||{};
@@ -836,6 +864,19 @@ if((p.tokens||0)<25){err.textContent=T("You need 25 tokens to change your name."
 $("me-rename").disabled=true;const {error}=await S.sb.rpc("change_username",{new_name:n});$("me-rename").disabled=false;
 if(error){err.textContent=/taken|duplicate/i.test(error.message)?T("That username is taken. Try another."):T("The name could not be changed: {0}",error.message);return}
 $("me-newname").value="";await load();$("me-tok").textContent=T("{0} tokens · next 50 in {1}",(S.profiles.get(S.user.id)||{}).tokens||0,nextIn(S.profiles.get(S.user.id)||{}));err.textContent=T("Your name is now {0}.",n)});
+function renderOrns(){const box=$("me-orns"),p=(S.user&&S.profiles.get(S.user.id))||{};box.replaceChildren();
+for(const i of [1,2,3,4,5,6,7,8])box.append(h("button",{class:"boost",type:"button","aria-pressed":String(p.ornament===i),text:ORN[i]+" "+ORNP[i],onclick:async()=>{const err=$("me-err"),cur=(S.profiles.get(S.user.id)||{}).tokens||0;
+if(cur<ORNP[i]){err.textContent=T("You need {0} tokens for this.",ORNP[i]);return}
+const {data,error}=await S.sb.rpc("buy_ornament",{o:i});if(error||typeof data!=="number"){err.textContent=error?T("That could not be saved: {0}",error.message):T("You need {0} tokens for this.",ORNP[i]);return}
+await load();$("me-tok").textContent=T("{0} tokens · next 50 in {1}",data,nextIn(S.profiles.get(S.user.id)||{}));err.textContent=T("Ornament added.");renderOrns()}}))}
+$("me-cover").addEventListener("change",async()=>{const f=$("me-cover").files[0],err=$("me-err");if(!f||!S.user)return;err.textContent=T("Uploading…");
+try{const url=await uploadPic(f);const sv=await S.sb.from("profiles").update({cover_url:url}).eq("id",S.user.id);if(sv.error)throw sv.error;await load();err.textContent=T("Picture updated.")}
+catch(x){err.textContent=T("The picture could not be saved. Try another image.")}
+$("me-cover").value=""});
+const dlgSet=$("dlg-set");
+$("btn-set").addEventListener("click",()=>{if(!dlgSet.open)dlgSet.showModal()});
+$("set-close").addEventListener("click",()=>dlgSet.close());
+$("btn-top").addEventListener("click",()=>dlgSet.close());$("btn-about").addEventListener("click",()=>dlgSet.close());
 const dlgHi=$("dlg-hi");
 $("hi-close").addEventListener("click",()=>{store.set("wiser-hi","1");dlgHi.close()});
 $("btn-about").addEventListener("click",()=>{if(!dlgHi.open)dlgHi.showModal()});
