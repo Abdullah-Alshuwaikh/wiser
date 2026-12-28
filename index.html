@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wiser debates</title>
 <meta name="description" content="Wiser: talk, debate and share what you think.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%235aa9ff'/%3E%3Cpath d='M13.5 3.5 6 13.5h4.6l-1 7 7.4-10.2h-4.7z' fill='%230f1720'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.5 1.2 4 13.6h5.9L8.2 22.8 20 9.4h-6.2z' fill='%23ffcf14' stroke='%23a85f00' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -17,7 +17,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gynsYCx1C3rJqyvYgTR9gg_HlZ6SxVz
 </script>
 <style>
 /* Layout idea: one narrow ballot-paper column; side A always pulls left, side B always pulls right. */
-:root{color-scheme:dark;--paper:#222b36;--card:#2d3844;--ink:#eef2f6;--mute:#a7b4c2;--line:#415060;--a:#45d4aa;--a-soft:#1f4a44;--b:#ff8c9b;--b-soft:#55303a;--u:#6b7a8a;--gold:#f5c451;--gold-soft:#4a3f1f;--btn:#5aa9ff;--on-btn:#0f1720;
+:root{color-scheme:light;--paper:#ddd6c7;--card:#ece7db;--ink:#1d1b16;--mute:#5e584b;--line:#bfb7a3;--a:#0a7558;--a-soft:#c3dccb;--b:#bf2a3f;--b-soft:#eccac5;--u:#9c9584;--gold:#d99a00;--gold-soft:#f3e1a4;--btn:#1d1b16;--on-btn:#ffd21a;
 --display:"Readex Pro","Segoe UI",Tahoma,sans-serif;--body:"Readex Pro","Segoe UI",Tahoma,sans-serif}
 :root[data-theme="light"]{color-scheme:light;--paper:#fafaf7;--card:#ffffff;--ink:#17181c;--mute:#5f636b;--line:#e3e3de;--a:#087a5c;--a-soft:#e2f4ee;--b:#c92a41;--b-soft:#fce6e9;--u:#b9bac0;--gold:#e5a100;--gold-soft:#fff3cf;--btn:#17181c;--on-btn:#ffffff}
 :root[data-theme="dark"]{color-scheme:dark;--paper:#0d1014;--card:#171b22;--ink:#f1f3f5;--mute:#9aa3ad;--line:#2a313b;--a:#3fd0a6;--a-soft:#0f3a31;--b:#ff8394;--b-soft:#45202a;--u:#566070;--gold:#f5c451;--gold-soft:#3b3013;--btn:#f5c451;--on-btn:#191400}
@@ -282,13 +282,20 @@ dialog{max-height:92vh;overflow:auto}
 .crow .bar.mini{flex:1;margin-top:0}
 .cover{display:block;width:100%;height:130px;object-fit:cover;border-radius:18px;margin-top:8px}
 .orns{display:flex;flex-wrap:wrap;gap:6px}
+/* ninth pass: sand regular look, bare bolt logo, drawn badges as ornaments */
+.mark svg{width:30px;height:32px}
+.mark{gap:4px}
+.orn{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-inline-start:4px}
+.orn svg{display:block;width:100%;height:100%}
+.orns .boost{display:inline-flex;align-items:center;gap:6px;padding:5px 10px}
+.orns .orn{width:24px;height:24px;margin:0}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="head">
 <header class="top">
-<a class="mark" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" style="fill:var(--btn)"/><path d="M13.5 3.5 6 13.5h4.6l-1 7 7.4-10.2h-4.7z" style="fill:var(--on-btn)"/></svg>Wiser</a>
+<a class="mark" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset=".5" stop-color="#ffcf14"/><stop offset="1" stop-color="#ff8f00"/></linearGradient></defs><path d="M14.5 1.2 4 13.6h5.9L8.2 22.8 20 9.4h-6.2z" fill="url(#lg)" stroke="#a85f00" stroke-width=".9" stroke-linejoin="round"/><path d="M12.6 4.6 7 11.6" fill="none" stroke="#fffbe0" stroke-width="1.1" stroke-linecap="round"/><path d="M19.6 3.4l1.6-1.4M21 6.4h2M2.2 18.2H4M3.4 21.4l1.4-1.2" fill="none" stroke="#ffb300" stroke-width="1.2" stroke-linecap="round"/></svg>Wiser</a>
 <div class="tools">
 <button class="online" id="online" type="button" hidden disabled></button>
 <span class="tok" id="tok" hidden></span>
@@ -481,9 +488,19 @@ const uname=id=>(S.profiles.get(id)||{}).username||T("Someone");
 const userId=()=>{const m=/^#u-([0-9a-f-]{36})$/.exec(location.hash);return m&&m[1]};
 const isGuest=id=>(S.profiles.get(id)||{}).is_guest===true;
 const amGuest=()=>!!S.user&&(S.user.is_anonymous===true||isGuest(S.user.id));
-const ORN={1:"⭐",2:"🔥",3:"🌙",4:"🌹",5:"⚡",6:"🦅",7:"💎",8:"👑"},ORNP={1:30,2:30,3:40,4:40,5:50,6:60,7:80,8:100};
-const orn=id=>{const o=ORN[(S.profiles.get(id)||{}).ornament];return o?" "+o:""};
-const nameEl=id=>isGuest(id)||!S.profiles.has(id)?h("span",{dir:"auto",text:uname(id)}):h("a",{class:"plain",href:"#u-"+id,dir:"auto",text:uname(id)+orn(id)});
+const ORNP={1:30,2:30,3:40,4:40,5:50,6:60,7:80,8:100};
+/* ornaments are small badges drawn here, not emoji */
+const ORN={1:"<circle cx='12' cy='12' r='11' fill='#0e8f75'/><path d='M12 4.5l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z' fill='#fff'/>",
+2:"<circle cx='12' cy='12' r='11' fill='#e2472b'/><path d='M12 4.5c.8 3 4.5 4.6 4.5 8.6a4.5 4.5 0 0 1-9 0c0-1.7.8-2.9 1.7-3.8.2 1.3.9 2 1.7 2.2-.3-2.6.2-5 1.1-7z' fill='#ffd21a'/><path d='M12 12.5c.6 1.2 1.8 1.7 1.8 3.2a1.8 1.8 0 0 1-3.6 0c0-1.3 1.2-2 1.8-3.2z' fill='#fff'/>",
+3:"<circle cx='12' cy='12' r='10.5' fill='#1d2b53' stroke='#ffd86b'/><path d='M15.5 6a6.5 6.5 0 1 0 3 10.2A5.6 5.6 0 0 1 15.5 6z' fill='#ffd86b'/><circle cx='18' cy='8' r='1' fill='#fff'/>",
+4:"<path d='M12 1.5l9 3.2v6.5c0 5.3-3.7 9.3-9 11.3-5.3-2-9-6-9-11.3V4.7z' fill='#e0457b'/><path d='M12 17.5l-4.3-4.2a2.6 2.6 0 0 1 3.7-3.7l.6.6.6-.6a2.6 2.6 0 0 1 3.7 3.7z' fill='#fff'/>",
+5:"<path d='M12 1.5l9.1 5.2v10.6L12 22.5l-9.1-5.2V6.7z' fill='#1d1b16' stroke='#ffd21a'/><path d='M13.5 5l-6 8.2h3.8l-.9 5.8 6.2-8.4h-3.9z' fill='#ffd21a'/>",
+6:"<path d='M12 1.5l9 3.2v6.5c0 5.3-3.7 9.3-9 11.3-5.3-2-9-6-9-11.3V4.7z' fill='#1f7ae0'/><path d='M12 6l1.8 3.8 4.1.5-3 2.9.8 4.1-3.7-2-3.7 2 .8-4.1-3-2.9 4.1-.5z' fill='#fff'/>",
+7:"<path d='M6.5 3h11L22 9 12 21.5 2 9z' fill='#19b8d8'/><path d='M2 9h20L12 21.5z' fill='#0e8fb0'/><path d='M8.5 9 12 3l3.5 6L12 21.5z' fill='#7fe6f7'/>",
+8:"<path d='M2.5 7.5l5 4.5L12 4l4.5 8 5-4.5L19.5 19h-15z' fill='#ffc928'/><path d='M4.5 19h15v2.5h-15z' fill='#e09a00'/><circle cx='12' cy='15' r='1.8' fill='#e2472b'/><circle cx='7.5' cy='15.5' r='1.1' fill='#fff'/><circle cx='16.5' cy='15.5' r='1.1' fill='#fff'/>"};
+function ornSvg(n){if(!ORN[n])return null;const e=h("span",{class:"orn"});e.innerHTML="<svg viewBox='0 0 24 24' aria-hidden='true'>"+ORN[n]+"</svg>";return e}
+const ornEl=id=>ornSvg((S.profiles.get(id)||{}).ornament);
+const nameEl=id=>isGuest(id)||!S.profiles.has(id)?h("span",{dir:"auto",text:uname(id)}):h("a",{class:"plain",href:"#u-"+id,dir:"auto",text:uname(id)},ornEl(id));
 function nextIn(p){const ms=new Date(p.last_grant).getTime()+864e5-Date.now();if(!p.last_grant||!(ms>0))return T("a moment");const m=Math.ceil(ms/6e4);return Math.floor(m/60)+"h "+(m%60)+"m"}
 const isAdmin=()=>!!S.user&&(S.profiles.get(S.user.id)||{}).is_admin===true;
 function avatar(id,big){const p=S.profiles.get(id)||{},c="av"+(big?" big":"");
@@ -523,7 +540,7 @@ const myVote=did=>(S.user&&S.votes.find(v=>v.debate_id===did&&v.user_id===S.user
 function card(d,mine){const v=vis(d),n=S.args.filter(a=>a.debate_id===d.id).length,t=tally(d.id),fi=followedIn(d,mine||myFollows()),ht=heat(d),bs=boostsOf(d.id);
 const L=leadOf(t,v);
 const bar=h("div",{class:"bar mini"},h("span",{class:"ba",style:"width:"+pct(t.c,t.nb,v.g.k)}),h("span",{class:"bu",style:"width:"+pct(t.c,t.nb,"u")}),h("span",{class:"bb",style:"width:"+pct(t.c,t.nb,v.r.k)}));
-return h("a",{class:"card",href:"#d-"+d.id},isPinned(d)?h("span",{class:"hot",text:"📌 "+T("Pinned")}):ht+bs>=3?h("span",{class:"hot",text:"🔥 "+T("Hot")}):null,h("div",{class:"cwho"},avatar(d.created_by),h("span",{dir:"auto",text:uname(d.created_by)+orn(d.created_by)})),h("h3",{dir:"auto"},...rich(d.title,false)),pic(d.image_url),
+return h("a",{class:"card",href:"#d-"+d.id},isPinned(d)?h("span",{class:"hot",text:"📌 "+T("Pinned")}):ht+bs>=3?h("span",{class:"hot",text:"🔥 "+T("Hot")}):null,h("div",{class:"cwho"},avatar(d.created_by),h("span",{dir:"auto",text:uname(d.created_by)},ornEl(d.created_by))),h("h3",{dir:"auto"},...rich(d.title,false)),pic(d.image_url),
 h("div",{class:"crow"},bar,h("b",{class:"lead "+L.c,dir:"ltr",text:L.p})),
 h("div",{class:"meta",text:N(ht,"participant")+" · "+N(n,"argument")+" · "+N(t.nb,"voter")+(bs?" · 🚀 "+bs:"")}),
 fi.length?h("div",{class:"meta fol"},...fi.slice(0,3).map(id=>avatar(id)),h("span",{dir:"auto",text:fi.length>1?T("{0} and {1} more you follow took part",uname(fi[0]),fi.length-1):T("{0} took part",uname(fi[0]))})):null,
@@ -585,7 +602,7 @@ const ds=[...S.debates.values()].filter(d=>d.created_by!==u&&ids.has(d.id));
 if(!ds.length)box.append(h("p",{class:"empty",text:T("Nothing here yet. Vote or argue in a debate and it will show up here.")}));
 for(const d of ds)box.append(card(d))}
 $("nav-page").addEventListener("click",e=>{e.preventDefault();if(!needUser())return;if(amGuest()){toast(T("Guests have no personal page. Create an account to get one."));return}location.hash="u-"+S.user.id});
-function personRow(id,onclick,extra){const p=S.profiles.get(id)||{};return h("a",{class:"rowitem",href:"#u-"+id,onclick:onclick||(()=>{})},avatar(id),h("div",{class:"grow",dir:"auto"},uname(id)+orn(id),extra?h("div",{class:"meta",text:extra}):p.bio?h("div",{class:"meta",dir:"auto",text:p.bio}):null))}
+function personRow(id,onclick,extra){const p=S.profiles.get(id)||{};return h("a",{class:"rowitem",href:"#u-"+id,onclick:onclick||(()=>{})},avatar(id),h("div",{class:"grow",dir:"auto"},uname(id),ornEl(id),extra?h("div",{class:"meta",text:extra}):p.bio?h("div",{class:"meta",dir:"auto",text:p.bio}):null))}
 function showPeople(title,ids,extra){const dlg=$("dlg-ppl"),box=$("ppl-list");$("ppl-h").textContent=title;box.replaceChildren();
 if(!ids.length)box.append(h("p",{class:"empty",text:T("Nobody yet.")}));
 for(const id of ids)box.append(personRow(id,()=>dlg.close(),extra&&extra.get(id)));if(!dlg.open)dlg.showModal()}
@@ -617,7 +634,7 @@ store.set(seenKey(),String(Date.now()));update();if(!dlg.open)dlg.showModal()});
 $("nt-close").addEventListener("click",()=>$("dlg-notif").close());
 $("ppl-close").addEventListener("click",()=>$("dlg-ppl").close());
 function renderUser(p){const u=S.user,self=!!u&&u.id===p.id,can=!!u&&!amGuest()&&!self,fol=S.follows.filter(f=>f.followee===p.id).length,ing=S.follows.filter(f=>f.follower===p.id).length,mine=!!u&&S.follows.some(f=>f.follower===u.id&&f.followee===p.id);
-$("u-av").replaceChildren(avatar(p.id,true));$("u-name").textContent=p.username+orn(p.id);
+$("u-av").replaceChildren(avatar(p.id,true));$("u-name").replaceChildren(...[p.username,ornEl(p.id)].filter(Boolean));
 $("u-cover").replaceChildren(...(okPic(p.cover_url)?[Object.assign(h("img",{class:"cover",alt:""}),{src:p.cover_url})]:[]));
 const fIds=S.follows.filter(f=>f.followee===p.id).map(f=>f.follower),gIds=S.follows.filter(f=>f.follower===p.id).map(f=>f.followee);
 $("u-meta").replaceChildren(h("button",{class:"link",type:"button",text:N(fol,"follower"),onclick:()=>showPeople(N(fol,"follower"),fIds)})," · ",h("button",{class:"link",type:"button",text:T("{0} following",ing),onclick:()=>showPeople(T("{0} following",ing),gIds)}),self?" · "+T("{0} tokens",p.tokens||0):"",p.is_blocked&&isAdmin()?" · "+T("Blocked"):"");
@@ -865,10 +882,10 @@ $("me-rename").disabled=true;const {error}=await S.sb.rpc("change_username",{new
 if(error){err.textContent=/taken|duplicate/i.test(error.message)?T("That username is taken. Try another."):T("The name could not be changed: {0}",error.message);return}
 $("me-newname").value="";await load();$("me-tok").textContent=T("{0} tokens · next 50 in {1}",(S.profiles.get(S.user.id)||{}).tokens||0,nextIn(S.profiles.get(S.user.id)||{}));err.textContent=T("Your name is now {0}.",n)});
 function renderOrns(){const box=$("me-orns"),p=(S.user&&S.profiles.get(S.user.id))||{};box.replaceChildren();
-for(const i of [1,2,3,4,5,6,7,8])box.append(h("button",{class:"boost",type:"button","aria-pressed":String(p.ornament===i),text:ORN[i]+" "+ORNP[i],onclick:async()=>{const err=$("me-err"),cur=(S.profiles.get(S.user.id)||{}).tokens||0;
+for(const i of [1,2,3,4,5,6,7,8])box.append(h("button",{class:"boost",type:"button","aria-pressed":String(p.ornament===i),onclick:async()=>{const err=$("me-err"),cur=(S.profiles.get(S.user.id)||{}).tokens||0;
 if(cur<ORNP[i]){err.textContent=T("You need {0} tokens for this.",ORNP[i]);return}
 const {data,error}=await S.sb.rpc("buy_ornament",{o:i});if(error||typeof data!=="number"){err.textContent=error?T("That could not be saved: {0}",error.message):T("You need {0} tokens for this.",ORNP[i]);return}
-await load();$("me-tok").textContent=T("{0} tokens · next 50 in {1}",data,nextIn(S.profiles.get(S.user.id)||{}));err.textContent=T("Ornament added.");renderOrns()}}))}
+await load();$("me-tok").textContent=T("{0} tokens · next 50 in {1}",data,nextIn(S.profiles.get(S.user.id)||{}));err.textContent=T("Ornament added.");renderOrns()}},ornSvg(i),String(ORNP[i])))}
 $("me-cover").addEventListener("change",async()=>{const f=$("me-cover").files[0],err=$("me-err");if(!f||!S.user)return;err.textContent=T("Uploading…");
 try{const url=await uploadPic(f);const sv=await S.sb.from("profiles").update({cover_url:url}).eq("id",S.user.id);if(sv.error)throw sv.error;await load();err.textContent=T("Picture updated.")}
 catch(x){err.textContent=T("The picture could not be saved. Try another image.")}
